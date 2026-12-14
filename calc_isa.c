@@ -6,13 +6,12 @@ any given point following Kaminski and Ribe (G^3, 2002GC000222, 2002)
 
 uses the tracer's astate state. 
 
-$Id: calc_isa.c,v 1.18 2016/09/05 04:44:47 becker Exp $
 
 */
 #include "fstrack_flow.h"
 void calc_isa(struct trc *tracer,int astate,struct mod *model)
 {
-  COMP_PRECISION omega[3],oamp;
+  COMP_PRECISION omega[3];
   calc_pipar(tracer->state[astate].x,tracer->state[astate].t,
 	     tracer->state[astate].isa,&tracer->state[astate].pipar,omega,
 	     model->dp);

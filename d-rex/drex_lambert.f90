@@ -12,7 +12,6 @@
 !
 ! modifications by TWB
 !
-! $Id: drex_lambert.f90,v 1.2 2005/08/11 22:28:58 becker Exp becker $
 !
 #include "drex_fconst.h"
   

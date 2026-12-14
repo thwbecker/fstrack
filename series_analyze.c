@@ -4,7 +4,6 @@
 
 subroutines analyzing timeseries and such
 
-$Id: series_analyze.c,v 1.4 2010/12/31 18:59:17 becker Exp $
 
 */
 

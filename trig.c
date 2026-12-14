@@ -5,7 +5,6 @@ miscellaneous trigonometry routines dealing with different systems
 (Cartesian and spherical) and other functions on a sphere
 
 
-$Id: trig.c,v 1.18 2016/09/05 04:44:47 becker Exp $
 
 
 
@@ -463,7 +462,7 @@ void diff_from_orient_mean(COMP_PRECISION *azi,int n,
 			   COMP_PRECISION *mean_vec_dt)
 {
   int i;
-  COMP_PRECISION *x,*y,wsum =0.0,xm,ym;
+  COMP_PRECISION *x,*y,xm,ym;
   my_vecalloc(&x,n," diff_from_orient_mean");
   my_vecalloc(&y,n," diff_from_orient_mean");
   for(i=0;i < n;i++){		/* get the mean of the 2\theta */

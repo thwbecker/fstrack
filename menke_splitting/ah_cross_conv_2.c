@@ -3,8 +3,9 @@
 #define DTOR (3.141592654/180.0)
 
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <rpc/rpc.h>
 #include "SHahhead.h"
 
@@ -12,24 +13,31 @@ double lagdot( float *, int, float *, int, int );
 
 char *progname;
 
-main(argc,argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
 	FILE *f1, *f2, *f3, *f4;
 	XDR in1, in2, out;
 	ahhed head1, head2;
 	float *data1, *data2, *data3, *data4, *data5, *data6;
-	int i, j, n, ii, jj, kk, maxtau, itheta, iphi, itau1, itau2, first, firstingroup, rtflag;
+	int j, n, ii, jj, kk, maxtau, itheta, iphi, itau1, itau2, first, firstingroup, rtflag;
 	int tau1, tau2, tau1min, tau2min, tau1mingroup, tau2mingroup;
 	double theta, phi, ct, st, cp, sp, a[4], b[4], ap[4], bp[4];
-	double  E, Emin, Emingroup, taumax, thetamin, phimin;
-	double Ea, Eb, Eamin, Ebmin, Eamingroup, Ebmingroup, R, Rmin, Rmingroup;
+	double  E, taumax, thetamin, phimin;
+	double Ea, Eb, R, Rmin, Rmingroup;
 	int clag[4];
 	float distance, az, baz;
 	double cbaz, sbaz, faz1, faz2;
 
 	progname=argv[0];
+	/* initialized here only to avoid compiler warnings, the scan below assigns them */
+	Rmin = 0.0;
+	Rmingroup = 0.0;
+	phimin = 0.0;
+	tau1min = 0;
+	tau1mingroup = 0;
+	tau2min = 0;
+	tau2mingroup = 0;
+	thetamin = 0.0;
 
 	if( argc != 7 ) {
 		fprintf(stderr,"usage: %s rt max_lag radial_ah_file tangential_ah_file output_ah_file error_surface_text_file > results_text_file\n",argv[0]);
@@ -130,9 +138,9 @@ char *argv[];
 	fprintf(stdout,"baz\tphi1\ttau1\tphi2\ttau2\tR\n");
 
 	j=0;
-	while( xdr_getrecord2(&head1,&data1,&in1) == 0 ) {
+	while( xdr_getrecord2(&head1,(char **)&data1,&in1) == 0 ) {
 
-		if( xdr_getrecord2(&head2,&data2,&in2) != 0 ) {
+		if( xdr_getrecord2(&head2,(char **)&data2,&in2) != 0 ) {
 			fprintf(stderr,"error: %s: cant read record in ah_file_2\n", argv[0] );
 			exit(-1);
 			}
@@ -232,25 +240,25 @@ char *argv[];
 			/* this is the global minimum */
 			if( first ) {
 				for( ii=0; ii<n; ii++ ) { data5[ii]=data3[ii]; data6[ii]=data4[ii]; }
-				Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+				Rmin=R;
 				tau1min=tau1; tau2min=tau2;
 				thetamin=theta; phimin=phi; first=FALSE;
 				}
 			else if( R<Rmin ) {
 				for( ii=0; ii<n; ii++ ) { data5[ii]=data3[ii]; data6[ii]=data4[ii]; }
-				Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+				Rmin=R;
 				tau1min=tau1; tau2min=tau2;
 				thetamin=theta; phimin=phi; first=FALSE;
 				}
 
 			/* this is the minimum with respect to the current (theta, phi)*/
 			if( firstingroup ) {
-				Emingroup=E; Eamingroup=Ea; Ebmingroup=Eb; Rmingroup=R;
+				Rmingroup=R;
 				tau1mingroup=tau1; tau2mingroup=tau2;
 				firstingroup=FALSE;
 				}
 			else if( R<Rmingroup ) {
-				Emingroup=E; Eamingroup=Ea; Ebmingroup=Eb; Rmingroup=R;
+				Rmingroup=R;
 				tau1mingroup=tau1; tau2mingroup=tau2;
 				firstingroup=FALSE;
 				}
@@ -270,13 +278,13 @@ char *argv[];
 		fprintf(stdout,"%f\t%f\t%f\t%f\t%f\n", faz1, head1.record.delta*tau1min,
                                                    faz2, head1.record.delta*tau2min, Rmin );
 		fflush(stdout);
-		maxamp(&head1,data5);
-                if( xdr_putrecord(&head1,data5,&out) != 0) {
+		maxamp(&head1,(char *)data5);
+                if( xdr_putrecord(&head1,(char *)data5,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }
-		maxamp(&head1,data6);
-                if( xdr_putrecord(&head1,data6,&out) != 0) {
+		maxamp(&head1,(char *)data6);
+                if( xdr_putrecord(&head1,(char *)data6,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }

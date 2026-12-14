@@ -5,7 +5,6 @@
 
   nsteps is the number of steps to output (besides the initial one)
 
-  $Id: advect.c,v 1.39 2010/12/31 18:59:17 becker Exp $
 
 */
 

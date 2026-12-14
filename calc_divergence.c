@@ -6,7 +6,6 @@
   using central differences given a discrete flow
   field as read in by read_vel_grids
   
-  $Id: calc_divergence.c,v 1.6 2016/09/05 04:44:47 becker Exp $
 
 */
 

@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: filter.f,v 1.2 2005/03/24 23:38:11 becker Exp twb $
 c
 c
 cc FILTER applies a bandpass filter to a time series.
@@ -25,6 +24,8 @@ c
       real ts1(1),ts2(1),dum(3001)
       real dt,f1in,f2in,f1,f2,fn,diff,epsilon
       save dum,f1old,f2old,nppold,n12345
+c     only successful returns, errors stop the program
+      ierr=0
       if (npp.ge.npts) then
          print *,'***ERROR in FILTER.  npp.ge.npts'
          print *,'npts,npp = ',npts,npp
@@ -55,8 +56,8 @@ c
 c
       fn=0.5/dt
       if (f2.gt.fn) then
-	epsilon=0.001
-	diff=abs(f2)-abs(fn)
+        epsilon=0.001
+        diff=abs(f2)-abs(fn)
         if (diff.gt.epsilon) then
          print *,'!!! warning, filt freq > nyquist freq'
          print *,'dt,fn,f2 = ',dt,fn,f2
@@ -68,14 +69,15 @@ c
 c
 5     continue   
       tsmean=0.      
-      do 10 i=1,npts
+      DO i=1,npts
          tsmean=tsmean+ts1(i)
-10       ts2(i)=ts1(i)
+         ts2(i)=ts1(i)
+      END DO
       tsmean=tsmean/float(npts)
 c      do 20 i=1,npts
 c20       ts2(i)=ts2(i)-tsmean
 c
-30    call BULKFT(ts2,npts,dum,npp)
+      call BULKFT(ts2,npts,dum,npp)
 c
       return
       end
@@ -110,6 +112,8 @@ C
       REAL    dat(1),filt(1)
       INTEGER*4 ndat,nfilt
       REAL    datdum(100000),filter(6001)
+c     large work array, kept in static storage (as the compiler did anyway)
+      SAVE    datdum
       if (ndat.gt.100000) then
          print *,'***ERROR in filter, ndat = ',ndat
          stop
@@ -120,16 +124,18 @@ C
 C...build the filter
       nf=2*nfilt-1
       j=nf
-      DO 10 i=1,nfilt
+      DO i=1,nfilt
          f=filt(i)
          filter(i)=f
          filter(j)=f
-10       j=j-1
+         j=j-1
+      END DO
 C...load  data into dummy 
       j=ndat+1
-      DO 20 i=1,ndat
+      DO i=1,ndat
          j=j-1
-20       datdum(i)=dat(j)
+         datdum(i)=dat(j)
+      END DO
 C...run over the length of the filter
       ioff=nfilt-1
       m=ndat + 1 - ioff
@@ -173,7 +179,8 @@ C  NPP IS POSITIVE FOR BANDPASS FILTER, NEGATIVE FOR BAND REJECT.       GEN 0070
 C THIS GENR FULLY NORMALIZED                                            
       NP=NPP                                                            
       IFL=0                                                             
-      IF(NP)1,2,2                                                       
+      IF ((NP).LT.0) GO TO 1
+      GO TO 2
     1 IFL=1                                                             
       NP=-NP                                                            
     2 XN=NP                                                             
@@ -184,23 +191,29 @@ C THIS GENR FULLY NORMALIZED
       DUM(NP)=F2-F1                                                     
       N2=NP/2                                                           
       N3=N2+1                                                           
-      DO 12 I=N3,N1                                                     
+      DO I=N3,N1                                                     
       XI=NP-I                                                           
       U=XI/XN                                                           
-   12 DUM(I)=(1.-6.*U**2+6.*U**3)*(SIN(OM2*XI)-SIN(OM1*XI))/(XI*P)      
-      DO 14 I=1,N2                                                      
+      DUM(I)=(1.-6.*U**2+6.*U**3)*(SIN(OM2*XI)-SIN(OM1*XI))/(XI*P)      
+      END DO
+      DO I=1,N2                                                      
       XI=NP-I                                                           
-   14 DUM(I)=2.*((1.-XI/XN)**3)*(SIN(OM2*XI)-SIN(OM1*XI))/(XI*P)        
+      DUM(I)=2.*((1.-XI/XN)**3)*(SIN(OM2*XI)-SIN(OM1*XI))/(XI*P)        
+      END DO
       SUM=0.0                                                           
-      DO 15 I=1,N1                                                      
-   15 SUM=SUM+2.*DUM(I)**2                                              
+      DO I=1,N1                                                      
+      SUM=SUM+2.*DUM(I)**2                                              
+      END DO
       SUM=SUM+DUM(NP)**2                                                
       FACT=SQRT((F2-F1)/SUM)                                            
-      DO 16 I=1,NP                                                      
-   16 DUM(I)=DUM(I)*FACT                                                
-      IF(IFL)17,19,17                                                   
+      DO I=1,NP                                                      
+      DUM(I)=DUM(I)*FACT                                                
+      END DO
+      IF ((IFL).NE.0) GO TO 17
+      GO TO 19
    17 DUM(NP)=1.-DUM(NP)                                                
-      DO 18 I=1,N1                                                      
-   18 DUM(I)=-DUM(I)                                                    
+      DO I=1,N1                                                      
+      DUM(I)=-DUM(I)                                                    
+      END DO
    19 RETURN                                                            
       END                                                               

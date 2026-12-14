@@ -4,7 +4,6 @@
  linear algebra type routines that rely on lapack
 
 
-$Id: linalg_lapack.c,v 1.1 2010/12/31 18:59:17 becker Exp $
 
 
 

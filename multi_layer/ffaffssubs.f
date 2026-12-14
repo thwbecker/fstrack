@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: ffaffssubs.f,v 1.1 2005/03/23 20:29:35 becker Exp twb $
 c
 c
 cC-----------------------------------------------------------------------
@@ -69,7 +68,9 @@ C OF THE IMAGINARY PART OF THE INTERMEDIATE RESULTS.
 C
       L(1) = NN/8
       DO 40 K=2,15
-        IF (L(K-1)-2) 10, 20, 30
+        IF ((L(K-1)-2).LT.0) GO TO 10
+        IF ((L(K-1)-2).EQ.0) GO TO 20
+        GO TO 30
   10    L(K-1) = 2
   20    L(K) = 2
         GO TO 40
@@ -79,23 +80,24 @@ C
       JI = 3
       JL = 2
       JR = 2
-      DO 120 J1=2,L1,2
-      DO 120 J2=J1,L2,L1
-      DO 120 J3=J2,L3,L2
-      DO 120 J4=J3,L4,L3
-      DO 120 J5=J4,L5,L4
-      DO 120 J6=J5,L6,L5
-      DO 120 J7=J6,L7,L6
-      DO 120 J8=J7,L8,L7
-      DO 120 J9=J8,L9,L8
-      DO 120 J10=J9,L10,L9
-      DO 120 J11=J10,L11,L10
-      DO 120 J12=J11,L12,L11
-      DO 120 J13=J12,L13,L12
-      DO 120 J14=J13,L14,L13
-      DO 120 JTHET=J14,L15,L14
+      DO J1=2,L1,2
+      DO J2=J1,L2,L1
+      DO J3=J2,L3,L2
+      DO J4=J3,L4,L3
+      DO J5=J4,L5,L4
+      DO J6=J5,L6,L5
+      DO J7=J6,L7,L6
+      DO J8=J7,L8,L7
+      DO J9=J8,L9,L8
+      DO J10=J9,L10,L9
+      DO J11=J10,L11,L10
+      DO J12=J11,L12,L11
+      DO J13=J12,L13,L12
+      DO J14=J13,L14,L13
+      DO JTHET=J14,L15,L14
         TH2 = JTHET - 2
-        IF (TH2) 50, 50, 90
+        IF ((TH2).LE.0) GO TO 50
+        GO TO 90
   50    DO 60 K=1,INT
           T0 = BR0(K) + BR4(K)
           T1 = BR1(K) + BR5(K)
@@ -118,7 +120,8 @@ C
           BR6(K) = T4 - PR
           BR5(K) = PI - T6
   60    CONTINUE
-        IF (NN-8) 120, 120, 70
+        IF ((NN-8).LE.0) GO TO 120
+        GO TO 70
   70    K0 = INT*8 + 1
         KL = K0 + INT - 1
         DO 80 K=K0,KL
@@ -240,10 +243,26 @@ C
  100    CONTINUE
         JR = JR + 2
         JI = JI - 2
-        IF (JI-JL) 110, 110, 120
+        IF ((JI-JL).LE.0) GO TO 110
+        GO TO 120
  110    JI = 2*JR - 1
         JL = JR
  120  CONTINUE
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
       RETURN
       END                                                              
 C
@@ -289,7 +308,9 @@ C.........................................................................
      *    (L1,L(15))
       L(1) = NN/8
       DO 40 K=2,15
-        IF (L(K-1)-2) 10, 20, 30
+        IF ((L(K-1)-2).LT.0) GO TO 10
+        IF ((L(K-1)-2).EQ.0) GO TO 20
+        GO TO 30
   10    L(K-1) = 2
   20    L(K) = 2
         GO TO 40
@@ -300,23 +321,24 @@ C.........................................................................
       JL = 2
       JR = 2
 C
-      DO 120 J1=2,L1,2
-      DO 120 J2=J1,L2,L1
-      DO 120 J3=J2,L3,L2
-      DO 120 J4=J3,L4,L3
-      DO 120 J5=J4,L5,L4
-      DO 120 J6=J5,L6,L5
-      DO 120 J7=J6,L7,L6
-      DO 120 J8=J7,L8,L7
-      DO 120 J9=J8,L9,L8
-      DO 120 J10=J9,L10,L9
-      DO 120 J11=J10,L11,L10
-      DO 120 J12=J11,L12,L11
-      DO 120 J13=J12,L13,L12
-      DO 120 J14=J13,L14,L13
-      DO 120 JTHET=J14,L15,L14
+      DO J1=2,L1,2
+      DO J2=J1,L2,L1
+      DO J3=J2,L3,L2
+      DO J4=J3,L4,L3
+      DO J5=J4,L5,L4
+      DO J6=J5,L6,L5
+      DO J7=J6,L7,L6
+      DO J8=J7,L8,L7
+      DO J9=J8,L9,L8
+      DO J10=J9,L10,L9
+      DO J11=J10,L11,L10
+      DO J12=J11,L12,L11
+      DO J13=J12,L13,L12
+      DO J14=J13,L14,L13
+      DO JTHET=J14,L15,L14
         TH2 = JTHET - 2
-        IF (TH2) 50, 50, 90
+        IF ((TH2).LE.0) GO TO 50
+        GO TO 90
   50    DO 60 K=1,INT
           T0 = BR0(K) + BR1(K)
           T1 = BR0(K) - BR1(K)
@@ -345,7 +367,8 @@ C
           BR6(K) = T2 - T6
           BR7(K) = T3 - T7
   60    CONTINUE
-        IF (NN-8) 120, 120, 70
+        IF ((NN-8).LE.0) GO TO 120
+        GO TO 70
   70    K0 = INT*8 + 1
         KL = K0 + INT - 1
         DO 80 K=K0,KL
@@ -451,10 +474,26 @@ C
  100    CONTINUE
         JR = JR + 2
         JI = JI - 2
-        IF (JI-JL) 110, 110, 120
+        IF ((JI-JL).LE.0) GO TO 110
+        GO TO 120
  110    JI = 2*JR - 1
         JL = JR
  120  CONTINUE
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
       RETURN
       END                                                              
 C
@@ -470,12 +509,14 @@ C
       KL = 2
       N = 2**M
       DO 40 J=4,N,2
-        IF (K-J) 20, 20, 10
+        IF ((K-J).LE.0) GO TO 20
+        GO TO 10
   10    T = B(J)
         B(J) = B(K)
         B(K) = T
   20    K = K - 2
-        IF (K-KL) 30, 30, 40
+        IF ((K-KL).LE.0) GO TO 30
+        GO TO 40
   30    K = 2*J
         KL = J
   40  CONTINUE
@@ -502,22 +543,23 @@ C
         L(K+1) = 2
   20  CONTINUE
       IJ = 2
-      DO 40 J1=2,L1,2
-      DO 40 J2=J1,L2,L1
-      DO 40 J3=J2,L3,L2
-      DO 40 J4=J3,L4,L3
-      DO 40 J5=J4,L5,L4
-      DO 40 J6=J5,L6,L5
-      DO 40 J7=J6,L7,L6
-      DO 40 J8=J7,L8,L7
-      DO 40 J9=J8,L9,L8
-      DO 40 J10=J9,L10,L9
-      DO 40 J11=J10,L11,L10
-      DO 40 J12=J11,L12,L11
-      DO 40 J13=J12,L13,L12
-      DO 40 J14=J13,L14,L13
-      DO 40 JI=J14,L15,L14
-        IF (IJ-JI) 30, 40, 40
+      DO J1=2,L1,2
+      DO J2=J1,L2,L1
+      DO J3=J2,L3,L2
+      DO J4=J3,L4,L3
+      DO J5=J4,L5,L4
+      DO J6=J5,L6,L5
+      DO J7=J6,L7,L6
+      DO J8=J7,L8,L7
+      DO J9=J8,L9,L8
+      DO J10=J9,L10,L9
+      DO J11=J10,L11,L10
+      DO J12=J11,L12,L11
+      DO J13=J12,L13,L12
+      DO J14=J13,L14,L13
+      DO JI=J14,L15,L14
+        IF ((IJ-JI).LT.0) GO TO 30
+        GO TO 40
   30    T = B(IJ-1)
         B(IJ-1) = B(JI-1)
         B(JI-1) = T
@@ -525,5 +567,20 @@ C
         B(IJ) = B(JI)
         B(JI) = T
   40    IJ = IJ + 2
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
+      END DO
       RETURN
       END                                                               

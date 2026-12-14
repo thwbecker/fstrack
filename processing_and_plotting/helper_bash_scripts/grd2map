@@ -2,7 +2,6 @@
 #
 # plot global GMT netcdf grd files using a colorbar that is symmetric about zero
 #
-# $Id: grd2map,v 1.7 2012/06/03 13:07:25 twb Exp becker $ 
 #
 pname=`basename $0`
 if [ $# -eq 0 ];then

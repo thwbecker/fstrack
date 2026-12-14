@@ -4,7 +4,6 @@
   deal with default parameters and command line options to change
   those 
 
-  $Id: input_para.c,v 1.38 2016/09/05 04:44:47 becker Exp $
 
 */
 //
@@ -47,7 +46,7 @@ void set_defaults(struct mod *model)
   // io 
   model->read_gmt=TRUE;
   sprintf(model->ostring,"dat"); /* output file suffix */
-  sprintf(model->tdepthfilename,"%s.%s",TDFILE,model->ostring);// tracer depth levels
+  fs_snprintf(model->tdepthfilename,STRLEN,"%s.%s",TDFILE,model->ostring);// tracer depth levels
   model->sav_out = FALSE;	/* default for stiffness tensor */
  
   sprintf(model->sw_sens_file,"%s",SW_SENS_FILE);// without $HOME/
@@ -253,16 +252,16 @@ void check_for_parameters(int argc, char **argv, struct mod *model)
   //
   // select the right input file for tracer init modes
   //
-  sprintf(model->tdepthfilename,"%s.%s",TDFILE,model->ostring);// tracer depth levels
+  fs_snprintf(model->tdepthfilename,STRLEN,"%s.%s",TDFILE,model->ostring);// tracer depth levels
   switch(model->tinitmode){
   case SPOTTED_LAT_FROM_FILE:
-    sprintf(model->tlatfilename,"%s.%s",TRLFILE,model->ostring);// tracer lon lat init filename
+    fs_snprintf(model->tlatfilename,STRLEN,"%s.%s",TRLFILE,model->ostring);// tracer lon lat init filename
     break;
   case SPOTTED_3D_FROM_FILE:
-    sprintf(model->tlatfilename,"%s.%s",TRLZFILE,model->ostring);// tracer lon lat z init filename
+    fs_snprintf(model->tlatfilename,STRLEN,"%s.%s",TRLZFILE,model->ostring);// tracer lon lat z init filename
     break;
   case SPOTTED_3D_WITH_ATTR:
-    sprintf(model->tlatfilename,"%s.%s",TRLZAFILE,model->ostring);// tracer lon lat z attr init filename
+    fs_snprintf(model->tlatfilename,STRLEN,"%s.%s",TRLZAFILE,model->ostring);// tracer lon lat z attr init filename
     break;
   default:
     strcpy(model->tlatfilename,"dummy");// should not be used anywhere in this case

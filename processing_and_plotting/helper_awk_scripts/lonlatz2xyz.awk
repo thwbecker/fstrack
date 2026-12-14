@@ -1,7 +1,6 @@
 #
 # convert lon lat depth[>0, km] input to x y z output
 #
-# $Id: lonlat2xyz.awk,v 1.2 2003-01-03 11:29:58-08 tbecker Exp $
 #
 BEGIN{
     f=0.017453292519943296;

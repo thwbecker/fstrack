@@ -4,7 +4,6 @@
 # mostly, will plot horizontal projection of the largest axis of the 
 # finite strain ellipsoid
 #
-# $Id: plottracer_ellipse,v 1.3 2002/12/27 04:28:02 becker Exp becker $
 #
 depth=${1-es.avg}  # give depth or 'es.avg' 
 regional=${2-0} #  0: world wide coverage, plot world

@@ -10,19 +10,26 @@
 abbreviated version of the numerical recipes headers
 
 */
+/* the static helper variables below are not used by every file that
+   includes this header */
+#ifdef __GNUC__
+#define NR_MAYBE_UNUSED __attribute__ ((unused))
+#else
+#define NR_MAYBE_UNUSED
+#endif
 #define NR_SIGN(a,b) ((b) >= 0.0 ? fabs(a) : -fabs(a))
 #define MY_SIGN(x) (((x)>=0.0)?(1.0):(-1.0))
 
-static int __tmp__iminarg1,__tmp__iminarg2;
+static NR_MAYBE_UNUSED int __tmp__iminarg1,__tmp__iminarg2;
 #define NR_IMIN(a,b) (__tmp__iminarg1=(a),__tmp__iminarg2=(b),(__tmp__iminarg1) < (__tmp__iminarg2) ?\
         (__tmp__iminarg1) : (__tmp__iminarg2))
 
 
-static COMP_PRECISION __tmp__sqrarg;
+static NR_MAYBE_UNUSED COMP_PRECISION __tmp__sqrarg;
 #define NR_SQR(a) ((fabs((__tmp__sqrarg=(a)))<EPS_COMP_PREC) ? (0.0) : (__tmp__sqrarg*__tmp__sqrarg))
 
 
-static COMP_PRECISION __tmp__dmaxarg1,__tmp__dmaxarg2;
+static NR_MAYBE_UNUSED COMP_PRECISION __tmp__dmaxarg1,__tmp__dmaxarg2;
 #define NR_FMAX(a,b) (__tmp__dmaxarg1=(a),__tmp__dmaxarg2=(b),(__tmp__dmaxarg1) > (__tmp__dmaxarg2) ? \
          (__tmp__dmaxarg1) : (__tmp__dmaxarg2))
 
@@ -30,7 +37,7 @@ static COMP_PRECISION __tmp__dmaxarg1,__tmp__dmaxarg2;
 #define NR_END 1
 
 
-static COMP_PRECISION __tmp_swap__;
+static NR_MAYBE_UNUSED COMP_PRECISION __tmp_swap__;
 #define NR_SWAP(a,b) {__tmp_swap__=(a);(a)=(b);(b)=__tmp_swap__;}
 /* 
 
@@ -50,6 +57,9 @@ void nr_error(char *);
 void nr_free_vector(COMP_PRECISION *, long, long);
 int nr_gaussj(COMP_PRECISION **, int, COMP_PRECISION **, int);
 /* datafit_util.c */
+/* basis functions for the fitting routines are passed as void (*)(void)
+   and called with this type */
+typedef void (*nr_basis_func_t)(COMP_PRECISION, COMP_PRECISION *, int, int);
 void svdfit_driver(COMP_PRECISION *, COMP_PRECISION *, COMP_PRECISION *, int, int, COMP_PRECISION, void (*)(void), int, COMP_PRECISION *, COMP_PRECISION *, COMP_PRECISION *);
 int lfit_driver(COMP_PRECISION *, COMP_PRECISION *, COMP_PRECISION *, int, int, void (*)(void), int, COMP_PRECISION *, COMP_PRECISION *, COMP_PRECISION *);
 void fit_poly(struct nr_datas *, int, int, COMP_PRECISION, COMP_PRECISION *, COMP_PRECISION *, COMP_PRECISION *, unsigned short, unsigned short, COMP_PRECISION *);

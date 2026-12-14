@@ -2,30 +2,41 @@
 #define FALSE (0)
 
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <rpc/rpc.h>
 #include "SHahhead.h"
+
+/* in gauss.c */
+void gauss(double *, double [], int, int, double, int *, int);
 
 double lagdot( float *, int, float *, int, int );
 
 char *progname;
 
-main(argc,argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
 	FILE *f1, *f2, *f3;
 	XDR in1, in2, out;
 	ahhed head1, head2;
 	float *data1, *data2, *data3, *data4;
-	double GTG[5][5], GTd[5], E, e, ea, eb, Ea, Eb, Emin, Eamin, Ebmin, R, Rmin, GTGmax;
+	double GTG[5][5], GTd[5], E, e, ea, eb, Ea, Eb, R, Rmin, GTGmax;
 	double soln[5], tlag, sn[5], temp, damping;
 	float *c[5];
-	int i, j, n, ii, jj, kk, ierror, maxlag, clag[5];
+	int j, n, ii, jj, kk, ierror, maxlag, clag[5];
 	int lag1, lag1p, lag2, lag2p, lag1min, lag2min, first;
 
 	progname=argv[0];
+	/* initialized here only to avoid compiler warnings, the scan below assigns them */
+	Rmin = 0.0;
+	lag1min = 0;
+	lag2min = 0;
+	soln[0] = 0.0;
+	soln[1] = 0.0;
+	soln[2] = 0.0;
+	soln[3] = 0.0;
+	soln[4] = 0.0;
 	damping=1.0e-6;
 
 	if( argc != 5 ) {
@@ -80,9 +91,9 @@ char *argv[];
 	fprintf(stdout,"t0\tt1\tt2\ta0\ta1\ta2\tb0\tb1\tb2\tR\n");
 
 	j=0;
-	while( xdr_getrecord2(&head1,&data1,&in1) == 0 ) {
+	while( xdr_getrecord2(&head1,(char **)&data1,&in1) == 0 ) {
 
-		if( xdr_getrecord2(&head2,&data2,&in2) != 0 ) {
+		if( xdr_getrecord2(&head2,(char **)&data2,&in2) != 0 ) {
 			fprintf(stderr,"error: %s: cant read record in ah_file_2\n", argv[0] );
 			exit(-1);
 			}
@@ -141,7 +152,7 @@ char *argv[];
 				GTd[ii] = (-sn[ii]) * lagdot( c[ii], clag[ii], data1, 0, n );
 				}
 
-			gauss(GTG,GTd,5,5,1.0e-6,&ierror,TRUE);
+			gauss((double *)GTG,GTd,5,5,1.0e-6,&ierror,TRUE);
 
 			E = 0.0; Ea = 0.0; Eb = 0.0;
 			for( ii=0; ii<n; ii++ ) {
@@ -174,13 +185,13 @@ char *argv[];
 
 			if( first ) {
 				for(ii=0;ii<5;ii++) soln[ii]=GTd[ii];
-				Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+				Rmin=R;
 				lag1min=lag1; lag2min=lag2;
 				first=FALSE;
 				}
 			else if( R<Rmin ) {
 				for(ii=0;ii<5;ii++) soln[ii]=GTd[ii];
-				Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+				Rmin=R;
 				lag1min=lag1; lag2min=lag2;
 				}
 			}
@@ -223,14 +234,14 @@ char *argv[];
 			soln[2], soln[3], soln[4],
 			1.0, soln[0], soln[1], Rmin );
 
-		maxamp(&head1,data3);
-                if( xdr_putrecord(&head1,data3,&out) != 0) {
+		maxamp(&head1,(char *)data3);
+                if( xdr_putrecord(&head1,(char *)data3,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }
 
-		maxamp(&head1,data4);
-                if( xdr_putrecord(&head1,data4,&out) != 0) {
+		maxamp(&head1,(char *)data4);
+                if( xdr_putrecord(&head1,(char *)data4,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }

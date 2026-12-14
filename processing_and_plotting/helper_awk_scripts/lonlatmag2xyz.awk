@@ -8,7 +8,6 @@
 #
 # output
 #
-# $Id: lonlatmag2xyz.awk,v 1.2 2002/02/23 22:41:36 becker Exp $
 #
 BEGIN{
   f=0.017453292519943296;

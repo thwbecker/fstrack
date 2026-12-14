@@ -12,7 +12,6 @@
 #
 # area
 #
-# $Id: calc_area_sph_triangle.awk,v 1.1 2006/08/26 18:33:18 becker Exp becker $
 #
 BEGIN{
   twopi=6.2831853071795864769252867665590;

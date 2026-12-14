@@ -1,7 +1,6 @@
 #!/bin/bash
 #
 # determine geoegraphic range of grd file for GMT
-# $Id: grd2reg,v 1.2 2004/04/13 18:06:29 becker Exp becker $
 #
 if [ $# -lt 1 ];then
     echo $0: usage > "/dev/stderr"

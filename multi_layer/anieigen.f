@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: anieigen.f,v 1.4 2010/03/04 21:51:31 becker Exp $
 c
 c
 cc subroutine ANIEIGEN calculates the eigenvalues and eigenvectors
@@ -64,15 +63,9 @@ c
       double complex e(6,6),d(6,6),dnorm(6,6),dnorminv(6,6),energy(3,6)
       integer index(6)
       real*8 r(3,3),v(3,3),t(3,3),s(3,3),that(3,3),rinv(3,3)
-      real*8 scrm1(3,3),scrm2(3,3),scrm3(3,3)
+      real*8 scrm1(3,3),scrm2(3,3)
       real*8 big(6,6),work(12)
-      double complex p(3,3),ptil(3,3),a(3,3),atil(3,3),atr(3,3),
-     &     atiltr(3,3)
-      double complex rcom(3,3),thatcom(3,3),vcom(3,3)
-      double complex cscr1(3,3),cscr2(3,3),cscr3(3,3),cscr4(3,3),
-     &     cscr5(3,3)
-      double complex cbigscr1(6,6),cbigscr2(6,6)
-      double complex cs1,cs2,cs3,asum,cfact,cxprod,ci,csum,czero
+      double complex cs1,cs2,cs3,ci,csum,czero
 
       ci=dcmplx(0.0d0,1.0d0)
       czero=dcmplx(0.0d0,0.0d0)

@@ -5,10 +5,9 @@
 !       
 !       minor modifications by Thorsten Becker
 !       
-!       $Id: spectoseis_driver.f90,v 1.2 2005/11/18 19:51:19 becker Exp $
 !       
 !       
-!	program aniso_transient
+!       program aniso_transient
 
 !       takes output of anianza (eigenvectors and reflection/transmission matrices),
 !       calculates time series
@@ -40,7 +39,6 @@
 !     main routines are in spectoseis.f90, this file has the drivers and can be compiled 
 !     to yield a strem (stdin/stdout) or file I/O based version
 !
-!    $Id: spectoseis_driver.f90,v 1.2 2005/11/18 19:51:19 becker Exp $ 
 !
 #include "../fstrack_ftrn.h"
 
@@ -48,19 +46,22 @@ program main
 !
 integer,parameter :: imaxfreq=20000 ! max number of samples
 !
-complex,dimension(3) ::			qp,qsv,qsh,qpi,qshi,qsvi
+complex,dimension(3) ::                 qp,qsv,qsh,qpi,qshi,qsvi
 complex, dimension(1:imaxfreq) ::  ppmat,psvmat,pshmat,svpmat,svsvmat,svshmat
 complex, dimension(1:imaxfreq) ::  shpmat,shsvmat,shshmat
-real ::				df,dt
-real, dimension(1:imaxfreq) ::	freq,pxtrace,pytrace,pztrace
-real, dimension(1:imaxfreq) ::	svxtrace,svytrace,svztrace
-real, dimension(1:imaxfreq) ::	shxtrace,shytrace,shztrace
-integer	::			nfreq,ntime,i,iargc
-integer ::			specfile,timefile,filtfile,sifile
-character (len=256)::		infile, bandphase,save_rt_string
+real ::                         dt
+real, dimension(1:imaxfreq) ::  freq,pxtrace,pytrace,pztrace
+real, dimension(1:imaxfreq) ::  svxtrace,svytrace,svztrace
+real, dimension(1:imaxfreq) ::  shxtrace,shytrace,shztrace
+integer ::                      nfreq,ntime,i,iargc
+integer ::                      specfile,timefile,filtfile,sifile
+character (len=256)::           bandphase,save_rt_string
+#ifdef USE_COMMAND_LINE_AND_FILES
+character (len=256)::           infile
+#endif
 logical ::                      save_rt,print_orig_seis
 #ifdef USE_COMMAND_LINE_AND_FILES
-!	command line arguments
+!       command line arguments
 if(iargc().lt.2) then
    print*, 'usage: spectoseis spectrumfile bandphase [save_rT]'
    print*, '       calculates qP, qSV and qSH synthetics in stick (comb_out)'
@@ -118,7 +119,7 @@ endif
 
 !       defaults:
 !       get input from stdin
-specfile = FTRN_STDIN		! stdin
+specfile = FTRN_STDIN           ! stdin
 !       timefile will be omitted,
 !       filtered time file is stdout
 filtfile = FTRN_STDOUT
@@ -127,7 +128,7 @@ print_orig_seis = .false.
 
 #endif
 if(save_rt)then
-   sifile=20		! splitting intensity
+   sifile=20            ! splitting intensity
    open(sifile,file = 'sirt.out')
 endif
 !
@@ -153,7 +154,7 @@ call spec_print_seis(dt,imaxfreq,pxtrace,pytrace,pztrace,svxtrace,svytrace,svztr
      shxtrace,shytrace,shztrace,ntime,filtfile,sifile,save_rt)
 
 close(filtfile)
-if(save_rt)then	
+if(save_rt)then
    close(sifile)
 endif
 

@@ -3,9 +3,9 @@
 #define DTOR (3.141592654/180.0)
 
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <rpc/rpc.h>
 #include "SHahhead.h"
 /* 
 
@@ -15,12 +15,11 @@ this code is based on bill menke's ah_cross_conv_1
 as of Oct 2005
 
 
-Comments by TWB (twb@usc.edu)
+Comments by TWB (thwbecker@post.harvard.edu)
 
 - I changed the I/O so that spectoseis output is read for radial and
 transverse components, and to make things interoperable Vera' routines
 
-$Id: ah_cross_conv_spectoseis.c,v 1.4 2005/10/22 01:37:43 becker Exp becker $ 
 
 
 this is the working routine, driver is in ah_cross_conv_spectoseis_driver
@@ -41,12 +40,10 @@ void ah_cross_conv_spectoseis(float *time,float *data1,float *data2,
 			      int *nout,float *fastaz,float *delta,float *misfit)
 {
   float *data3,*data4,*data5,*data6,*data7;
-  double  E, e, Emin, tlag;
-  int i, j, ii, jj, ierror, lag1, lag1p, lagmin, maxlag, itheta, first,n;
-  double ea, eb, Ea, Eb, Eamin, Ebmin, R, Rmin, theta, thetamin;
+  double  E, e, tlag;
+  int i, ii, jj, lag1, lag1p, lagmin, maxlag, itheta, first,n;
+  double ea, eb, Ea, Eb, R, Rmin, theta, thetamin;
   double a0, a1, b0, b1, a0p, a1p, b0p, b1p;
-  double a0min, a1min, b0min, b1min;
-  float azi,rayp;
   double phi, ctheta, stheta;
  
 
@@ -94,6 +91,10 @@ void ah_cross_conv_spectoseis(float *time,float *data1,float *data2,
   maxlag = (int) (0.5+tlag/(*delta));
   
   first=TRUE;
+  /* the following are assigned in the first pass of the scan */
+  Rmin = 0.0;
+  thetamin = 0.0;
+  lagmin = 0;
   
   for( itheta=0; itheta<180; itheta++ ) { 
     
@@ -132,8 +133,7 @@ void ah_cross_conv_spectoseis(float *time,float *data1,float *data2,
       R = E/(Ea+Eb);
       
       if( first ) {
-	a0min=a0; a1min=a1; b0min=b0; b1min=b1;
-	Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+	Rmin=R;
 	lagmin=lag1; thetamin=theta; first=FALSE;
 	for( ii=0; ii<n; ii++ ) {
 	  data6[ii]=data3[ii];
@@ -141,8 +141,7 @@ void ah_cross_conv_spectoseis(float *time,float *data1,float *data2,
 	}
       }
       else if( R<Rmin ) {
-	a0min=a0; a1min=a1; b0min=b0; b1min=b1;
-	Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+	Rmin=R;
 	lagmin=lag1; thetamin=theta;
 	for( ii=0; ii<n; ii++ ) {
 	  data6[ii]=data3[ii];

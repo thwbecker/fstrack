@@ -14,7 +14,6 @@ c    portion to put Cij into Cijkl format
 *         tensor_phase
 * From Vera in Feb 2005
 c
-c $Id: c6x6to81_dens.f,v 1.2 2005/07/01 21:54:36 becker Exp $
 c
 
       implicit none 

@@ -28,7 +28,6 @@
 
 # 6: date         time       elat    elon   edep  Mag
 # 7:  moment tensor          in psmeca -Sm with Mw-date-time instead of event ID
-# $Id: ndk2meca.awk,v 1.4 2010/07/06 22:06:57 becker Exp becker $
 #
 BEGIN{
   ls=1;

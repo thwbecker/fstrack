@@ -2,12 +2,13 @@
   
 output routines
 
-$Id: output.c,v 1.33 2007/02/28 19:12:44 becker Exp becker $
   
 */
 
 
 #include "fstrack_flow.h"
+#include <sys/stat.h>
+#include <sys/types.h>
 
 //
 //  writes ASCII format data from array x at layer layer (0..n[FSTRACK_R]-1) to file
@@ -588,7 +589,7 @@ void print_tracer_data(struct trc *tracer, int mode,
 
     */
     nxny = DREX->np[0] * DREX->np[1];
-    system("mkdir poles/ 2> /dev/null");
+    mkdir("poles",0755);	/* will fail silently if the directory exists */
     for(i=0;i< tracer->nstate;i++){
       if(tracer->state[i].npole){ 
 	/* only those states that have saved pole figure densitites */

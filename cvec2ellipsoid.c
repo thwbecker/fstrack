@@ -7,7 +7,6 @@
 
   terrible coding!!
 
-  $Id: cvec2ellipsoid.c,v 1.2 2004/04/19 18:41:02 becker Exp $
 
 */
 #include "fstrack.h"

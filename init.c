@@ -2,7 +2,6 @@
 //
 // init the tracers
 //
-// $Id: init.c,v 1.19 2016/09/05 04:44:47 becker Exp $
 //
 
 /*
@@ -221,8 +220,8 @@ void initialize_tracers(struct mod *model)
     check_phys_lim_tracer(model->tracer[i].state[0].x,model->tracer[i].state[0].x);
     if(close_to_pole(model->tracer[i].state[0].x)){
       fprintf(stderr,"init_tracers: tracer %i too close to poles: lon/lat: %g/%g\n",
-	      i,PHI2LONGITUDE(x[FSTRACK_PHI]),
-	      THETA2LATITUDE(x[FSTRACK_THETA]));
+	      i,PHI2LONGITUDE(model->tracer[i].state[0].x[FSTRACK_PHI]),
+	      THETA2LATITUDE(model->tracer[i].state[0].x[FSTRACK_THETA]));
       exit(-1);
     }
   }

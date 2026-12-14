@@ -81,16 +81,24 @@ c_______________________________________________________________________
       VPRECF vr,vtheta,vphi
 
       dimension vr(*), vtheta(*), vphi(*), rlevels(nr),vout(3),voutr(3),
-     &     vtimes(*),vhdivmax(*),vgm_f(3,3),xloc(3),vgm_c(9),vgm_cc(9),
-     &      vgm_f2(3,3)
+     &     vtimes(*),vhdivmax(*),vgm_f(3,3),xloc(3),vgm_c(9),vgm_cc(9)
       dimension work(nwork),workder(nwork),dtlim(2)
       dimension dvr(0:3),dvtheta(0:3),dvphi(0:3),cvgm_stw(3)
+#ifdef FSTRACK_DEBUG
+      dimension vgm_f2(3,3)
+#endif
       integer ifrozen
       logical icalc_vgm
       save dtlim
       save init
       data init /0/
 
+#ifndef FSTRACK_DEBUG
+c     ivgm_constant and cvgm_stw are only used in the debugging
+c     version, referenced here only to avoid an unused dummy argument
+c     warning
+      if (.false.) print *,ivgm_constant,cvgm_stw(1)
+#endif
       ifrozen = 0 
       pih = acos(0.0d0)         ! pi/2.0
 
@@ -242,7 +250,7 @@ c
 c         write(*,678)xloc(_P_)*57.295779513082320,
 c     &        90.-xloc(_T_)*57.295779513082320,
 c     &        (1-xloc(_R_))*6371,alpha
- 678     format(4(f12.3,1x))
+c 678     format(4(f12.3,1x))
          call remove_symm_part(vgm_f,alpha)
       endif
 

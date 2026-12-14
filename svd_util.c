@@ -14,9 +14,7 @@ SVD utility routines from numerical recipes
 SVD decomposition
 
  */
-void nr_svdcmp(a,m,n,w,v)
-     COMP_PRECISION **a,**v,w[];
-     int m,n;
+void nr_svdcmp(COMP_PRECISION **a, int m, int n, COMP_PRECISION w[], COMP_PRECISION **v)
 {
   int flag,i,its,j,jj,k,l,nm;
   COMP_PRECISION anorm,c,f,g,h,s,scale,x,y,z,*rv1;
@@ -199,9 +197,7 @@ void nr_svdcmp(a,m,n,w,v)
 /* 
    covariance resorting for nr_lfit 
 */
-void nr_covsrt(covar,ma,ia,mfit)
-     COMP_PRECISION **covar;
-     int ia[],ma,mfit;
+void nr_covsrt(COMP_PRECISION **covar, int ma, int ia[], int mfit)
 {
   int i,j,k;
   for (i=mfit+1;i<=ma;i++)
@@ -218,8 +214,7 @@ void nr_covsrt(covar,ma,ia,mfit)
   }
 }
 
-COMP_PRECISION nr_pythag(a,b)
-     COMP_PRECISION a,b;
+COMP_PRECISION nr_pythag(COMP_PRECISION a, COMP_PRECISION b)
 {
   COMP_PRECISION absa,absb;
   absa=fabs(a);
@@ -231,9 +226,7 @@ COMP_PRECISION nr_pythag(a,b)
 /* 
    compute covariance matrix 
 */
-void nr_svdvar(v,ma,w,cvm)
-     COMP_PRECISION **cvm,**v,*w;
-     int ma;
+void nr_svdvar(COMP_PRECISION **v, int ma, COMP_PRECISION *w, COMP_PRECISION **cvm)
 {
   int k,j,i;
   COMP_PRECISION sum,*wti;
@@ -253,9 +246,7 @@ void nr_svdvar(v,ma,w,cvm)
   free(wti);
 }
 /* SVD back substitution */
-void nr_svbksb(u,w,v,m,n,b,x)
-     COMP_PRECISION **u,**v,b[],w[],x[];
-     int m,n;
+void nr_svbksb(COMP_PRECISION **u, COMP_PRECISION w[], COMP_PRECISION **v, int m, int n, COMP_PRECISION b[], COMP_PRECISION x[])
 {
   int jj,j,i;
   COMP_PRECISION s,*tmp;

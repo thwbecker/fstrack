@@ -116,8 +116,9 @@ c
          go to 20
   170 continue
 c     .......... now balance the submatrix in rows k to l ..........
-      do 180 i = k, l
-  180 scale(i) = 1.0d0
+      DO i = k, l
+      scale(i) = 1.0d0
+      END DO
 c     .......... iterative loop for norm reduction ..........
   190 noconv = .false.
 c
@@ -150,11 +151,13 @@ c     .......... now balance ..........
          scale(i) = scale(i) * f
          noconv = .true.
 c
-         do 250 j = k, n
-  250    a(i,j) = a(i,j) * g
+         DO j = k, n
+         a(i,j) = a(i,j) * g
+         END DO
 c
-         do 260 j = 1, l
-  260    a(j,i) = a(j,i) * f
+         DO j = 1, l
+         a(j,i) = a(j,i) * f
+         END DO
 c
   270 continue
 c

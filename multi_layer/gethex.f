@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: gethex.f,v 1.7 2011/04/12 06:19:51 becker Exp $
 c
 c
 cc subroutine GETHEX prompts and obtains an anisotropic tensor
@@ -35,7 +34,7 @@ c Requires:  vera_zeroout,vera_fillout,vera_rotate,VERA_SYM_ROT,HUDSON,CAL_TENSO
       
       implicit double precision (a-h,o-z)
       real*8 c(3,3,3,3),corig(3,3,3,3),
-     &     cr(3,3,3,3),acfln(5),sym(3,3),symr(3,3),azi_ref
+     &     cr(3,3,3,3),acfln(5),sym(3,3),symr(3,3)
       logical rot_tensor,first_call,verbose
       data first_call /.true./
       save first_call
@@ -223,7 +222,7 @@ c Requires:  vera_zeroout,vera_fillout,vera_rotate,VERA_SYM_ROT,HUDSON,CAL_TENSO
             print*, 'File to read tensor from: '
          endif
          read(*,'(a)') tensorfile
-      	 open(itensorfile,file=tensorfile)
+         open(itensorfile,file=tensorfile)
          call vera_read_cijkl(c,itensorfile)
          close(itensorfile)
          if(verbose)then
@@ -231,23 +230,23 @@ c Requires:  vera_zeroout,vera_fillout,vera_rotate,VERA_SYM_ROT,HUDSON,CAL_TENSO
             print*, '(to adjust for units, density:'
             print*, 'need coeffs in GPa, density normalized)'
          endif
-     	 read*, cijklfact
-     	 if(cijklfact.ne.1.) then
-     	   do i = 1,3
-     	     do j = 1,3
-     	       do k = 1,3
-     	         do l = 1,3
-     	           c(i,j,k,l) = c(i,j,k,l)*cijklfact
-     	         end do
-     	       end do
-     	     end do
-     	   end do
+         read*, cijklfact
+         if(cijklfact.ne.1.) then
+           do i = 1,3
+             do j = 1,3
+               do k = 1,3
+                 do l = 1,3
+                   c(i,j,k,l) = c(i,j,k,l)*cijklfact
+                 end do
+               end do
+             end do
+           end do
          endif
          if(verbose)then
             print*, 'density'
          endif
-     	 read*, rho
-     	 isym = 1
+         read*, rho
+         isym = 1
       end if
       if(menu.lt.9) call vera_fillout(c)
 

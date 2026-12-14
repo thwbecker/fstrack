@@ -4,7 +4,6 @@
 miscellaneous linear algebra type routines
 
 
-$Id: linalg.c,v 1.20 2005/10/19 22:52:57 becker Exp becker $
 
 
 

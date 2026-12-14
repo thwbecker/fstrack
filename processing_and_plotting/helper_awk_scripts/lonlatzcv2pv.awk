@@ -11,7 +11,6 @@
 #
 # there's also a C version of this in progs/src/misc
 #
-# $Id: lonlatcv2pv.awk,v 1.2 2005/02/23 01:42:59 becker Exp $
 #
 BEGIN{
    f=0.017453292519943296;

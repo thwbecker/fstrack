@@ -3,30 +3,32 @@
 #define DTOR (3.141592654/180.0)
 
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <rpc/rpc.h>
 #include "SHahhead.h"
 
 char *progname;
 
-main(argc,argv)
-     int argc;
-     char *argv[];
+int main(int argc, char *argv[])
 {
   FILE *f1, *f2, *f3, *f4;
   XDR in1, in2, out;
   ahhed head1, head2;
   float *data1, *data2, *data3, *data4, *data5, *data6, *data7;
-  double  E, e, Emin, tlag;
-  int i, j, n, ii, jj, ierror, lag1, lag1p, lagmin, maxlag, itheta, first, rtflag;
-  double ea, eb, Ea, Eb, Eamin, Ebmin, R, Rmin, theta, thetamin;
+  double  E, e, tlag;
+  int j, n, ii, jj, lag1, lag1p, lagmin, maxlag, itheta, first, rtflag;
+  double ea, eb, Ea, Eb, R, Rmin, theta, thetamin;
   double a0, a1, b0, b1, a0p, a1p, b0p, b1p;
-  double a0min, a1min, b0min, b1min;
   float distance, az, baz;
   double phi, cbaz, sbaz, ctheta, stheta;
 
   progname=argv[0];
+  /* initialized here only to avoid compiler warnings, the scan below assigns them */
+  Rmin = 0.0;
+  lagmin = 0;
+  thetamin = 0.0;
 
   if( argc != 7 ) {
     fprintf(stderr,"usage: %s rt max_lag radial_ah_file tangential_ah_file output_ah_file error_surface_text_file > results_text_file\n",argv[0]);
@@ -123,9 +125,9 @@ main(argc,argv)
   fprintf(stdout,"baz\tphi\tt1\tR\n");
 
   j=0;
-  while( xdr_getrecord2(&head1,&data1,&in1) == 0 ) {
+  while( xdr_getrecord2(&head1,(char **)&data1,&in1) == 0 ) {
 
-    if( xdr_getrecord2(&head2,&data2,&in2) != 0 ) {
+    if( xdr_getrecord2(&head2,(char **)&data2,&in2) != 0 ) {
       fprintf(stderr,"error: %s: cant read record in ah_file_2\n", argv[0] );
       exit(-1);
     }
@@ -217,8 +219,7 @@ main(argc,argv)
 	R = E/(Ea+Eb);
 
 	if( first ) {
-	  a0min=a0; a1min=a1; b0min=b0; b1min=b1;
-	  Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+	  Rmin=R;
 	  lagmin=lag1; thetamin=theta; first=FALSE;
 	  for( ii=0; ii<n; ii++ ) {
 	    data6[ii]=data3[ii];
@@ -226,8 +227,7 @@ main(argc,argv)
 	  }
 	}
 	else if( R<Rmin ) {
-	  a0min=a0; a1min=a1; b0min=b0; b1min=b1;
-	  Emin=E; Eamin=Ea; Ebmin=Eb; Rmin=R;
+	  Rmin=R;
 	  lagmin=lag1; thetamin=theta;
 	  for( ii=0; ii<n; ii++ ) {
 	    data6[ii]=data3[ii];
@@ -257,13 +257,13 @@ main(argc,argv)
     fprintf(stdout,"%f\t%f\t%f\t%f\n", baz, phi, head1.record.delta*(double)lagmin, Rmin);
     fflush(stdout);
 
-    maxamp(&head1,data6);
-    if( xdr_putrecord(&head1,data6,&out) != 0) {
+    maxamp(&head1,(char *)data6);
+    if( xdr_putrecord(&head1,(char *)data6,&out) != 0) {
       fprintf(stderr,"Error writing record %d %s\n",j,progname);
       exit(-1);
     }
-    maxamp(&head1,data7);
-    if( xdr_putrecord(&head1,data7,&out) != 0) {
+    maxamp(&head1,(char *)data7);
+    if( xdr_putrecord(&head1,(char *)data7,&out) != 0) {
       fprintf(stderr,"Error writing record %d %s\n",j,progname);
       exit(-1);
     }

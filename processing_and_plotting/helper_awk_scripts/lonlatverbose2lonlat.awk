@@ -2,7 +2,6 @@
 #
 # convert  116w24.79 34n11.01  format of lon lat  to decimals
 #
-# $Id: lonlatverbose2lonlat.awk,v 1.1 2003/03/11 00:59:02 becker Exp $
 #
 BEGIN{
 

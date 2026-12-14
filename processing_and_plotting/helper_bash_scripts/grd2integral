@@ -2,7 +2,6 @@
 #
 # determine area weighted sum of a geographic grid
 #
-# $Id: grd2integral,v 1.1 2002-10-21 16:48:10-07 tbecker Exp $
 #
 if [ -s $1 ];then
     name=$1

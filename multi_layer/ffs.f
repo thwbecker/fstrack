@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: ffs.f,v 1.2 2005/03/24 23:38:11 becker Exp twb $
 c
 c
 cC-----------------------------------------------------------------------
@@ -57,6 +56,9 @@ c% include '/sys/ins/vec.ins.ftn'
       PARAMETER (k16=16*1024)
 C
 C
+c     conj and norm are not used in this routine, referenced here only to
+c     avoid an unused dummy argument warning
+      IF (.FALSE.) PRINT *,conj,norm
       bell=CHAR(7)
       IF(nfft.GT.k16) THEN
          PRINT *,bell//'(S.R. FFS) Your series is of length ',nfft
@@ -102,7 +104,9 @@ C
 C
 C DO A RADIX 2 OR RADIX 4 ITERATION IF ONE IS REQUIRED
 C
-  60  IF (M-N8POW*3-1) 90, 80, 70
+  60  IF ((M-N8POW*3-1).LT.0) GO TO 90
+      IF ((M-N8POW*3-1).EQ.0) GO TO 80
+      GO TO 70
   70  INT = N/4
       CALL R4SYN(INT, B(1), B(INT+1), B(2*INT+1), B(3*INT+1))
       GO TO 90

@@ -2,21 +2,22 @@
 #define FALSE (0)
 
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <rpc/rpc.h>
 #include "SHahhead.h"
 
 char *progname;
 
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	FILE *f1, *f2, *f3;
 	XDR in1, in2, out;
 	ahhed head1, head2;
 	float *data1, *data2, *data3, *data4;
-	int i, j, n, ii, jj;
-	double E, e, Emin, ea, eb, Ea, Eb, R, tlag;
+	int j, n, ii;
+	double E, e, ea, eb, Ea, Eb, R, tlag;
 	double xx, xy, a0, b0;
 
 	progname=argv[0];
@@ -76,9 +77,9 @@ main(int argc, char *argv[])
 	xdrstdio_create(&out,  f3, XDR_ENCODE);
 
 	j=0;
-	while( xdr_getrecord2(&head1,&data1,&in1) == 0 ) {
+	while( xdr_getrecord2(&head1,(char **)&data1,&in1) == 0 ) {
 
-		if( xdr_getrecord2(&head2,&data2,&in2) != 0 ) {
+		if( xdr_getrecord2(&head2,(char **)&data2,&in2) != 0 ) {
 			fprintf(stderr,"error: %s: cant read record in ah_file_2\n", argv[0] );
 			exit(-1);
 			}
@@ -125,13 +126,13 @@ main(int argc, char *argv[])
 
 		fprintf(stdout,"%f\t%f\t%f\t%e\n", 0.0, a0, b0, R);
 
-		maxamp(&head1,data3);
-                if( xdr_putrecord(&head1,data3,&out) != 0) {
+		maxamp(&head1,(char *)data3);
+                if( xdr_putrecord(&head1,(char *)data3,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }
-		maxamp(&head1,data4);
-                if( xdr_putrecord(&head1,data4,&out) != 0) {
+		maxamp(&head1,(char *)data4);
+                if( xdr_putrecord(&head1,(char *)data4,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }

@@ -4,7 +4,6 @@ numerical recipes implementation of SVD and Gauss-Jordan direct matrix
 method fitting routines
 
 
-$Id: datafit_util.c,v 1.4 2011/04/12 06:19:09 becker Exp $
 
 */
 #include "precision.h"
@@ -43,7 +42,7 @@ void svdfit_driver(COMP_PRECISION *x, /* input: x values of data [ndata] */
 		   int ndata,	/* number of data points */
 		   int npara, 	/* number  of parameters */
 		   COMP_PRECISION wmax_thres, /* threshold for SVD fitting */
-		   void (*funcs)(),
+		   void (*funcs)(void),
 		   int func_para1, /* parameter for the fit function */
 		   COMP_PRECISION *a, /* output: parameters a[npara] */
 		   COMP_PRECISION *cov, /* covariance matrix [npara][npara] */
@@ -95,7 +94,7 @@ int lfit_driver(COMP_PRECISION *x, /* input: x values of data [ndata] */
 		COMP_PRECISION *sigy, /* standard deviations [ndata] */
 		int ndata,	/* number of data points */
 		int npara, 	/* number  of parameters */
-		void (*funcs)(),
+		void (*funcs)(void),
 		int func_para1, /* parameter for the fit function */
 		COMP_PRECISION *a, /* output: parameters a[npara] */
 		COMP_PRECISION *cov, /* covariance matrix [npara][npara] */
@@ -281,13 +280,13 @@ fitting function (0..n-1) style
 */
 COMP_PRECISION evaluate_model(COMP_PRECISION x,int npara,
 			      COMP_PRECISION *a,
-			      void (*funcs)(),int func_para1)
+			      void (*funcs)(void),int func_para1)
 {
   int i;
   COMP_PRECISION ymod,*base;
   my_vecalloc(&base,npara,"evaluate_model");
   /* get basis functions */
-  (*funcs)(x,base,npara,func_para1);
+  ((nr_basis_func_t)funcs)(x,base,npara,func_para1);
   /* add up */
   for(ymod=0.0,i=0;i < npara;i++)
     ymod += base[i] * a[i];
@@ -347,10 +346,7 @@ modified such that funcs work in the regular C way (0...n-1)
 
 */
 
-int nr_lfit(x,y,sig,ndat,a,ia,ma,covar,chisq,funcs,func_para1)
-     COMP_PRECISION **covar,*chisq,a[],sig[],x[],y[];
-     int ia[],ma,ndat,func_para1;
-     void (*funcs)();
+int nr_lfit(COMP_PRECISION x[], COMP_PRECISION y[], COMP_PRECISION sig[], int ndat, COMP_PRECISION a[], int ia[], int ma, COMP_PRECISION **covar, COMP_PRECISION *chisq, void (*funcs)(void), int func_para1)
 {
   
   int i,j,k,l,m,mfit=0,err;
@@ -370,7 +366,7 @@ int nr_lfit(x,y,sig,ndat,a,ia,ma,covar,chisq,funcs,func_para1)
   }
   /* assemble AT A matrix */
   for (i=1;i<=ndat;i++) {
-    (*funcs)(x[i],(afunc+1),ma,func_para1);
+    ((nr_basis_func_t)funcs)(x[i],(afunc+1),ma,func_para1);
     ym=y[i];
     if (mfit < ma) {
       for (j=1;j<=ma;j++)
@@ -400,7 +396,7 @@ int nr_lfit(x,y,sig,ndat,a,ia,ma,covar,chisq,funcs,func_para1)
     /* evaluate misfit */
     *chisq=0.0;
     for (i=1;i<=ndat;i++) {
-      (*funcs)(x[i],(afunc+1),ma,func_para1);
+      ((nr_basis_func_t)funcs)(x[i],(afunc+1),ma,func_para1);
       for (sum=0.0,j=1;j<=ma;j++) 
 	sum += a[j]*afunc[j];
       *chisq += NR_SQR((y[i]-sum)/sig[i]);
@@ -422,11 +418,7 @@ numerical recipes svdfit procedure
 modified such that funcs work in the regular C way (0...n-1)
 
 */
-void nr_svdfit(x,y,sig,ndata,a,ma,u,v,w,chisq,wmax_thres,funcs,func_para1)
-     COMP_PRECISION **u,**v,*chisq,a[],sig[],w[],x[],y[],wmax_thres;
-     int ma,ndata;
-     int func_para1;
-     void (*funcs)();
+void nr_svdfit(COMP_PRECISION x[], COMP_PRECISION y[], COMP_PRECISION sig[], int ndata, COMP_PRECISION a[], int ma, COMP_PRECISION **u, COMP_PRECISION **v, COMP_PRECISION w[], COMP_PRECISION *chisq, COMP_PRECISION wmax_thres, void (*funcs)(void), int func_para1)
 {
   int j,i;
   COMP_PRECISION wmax,tmp,thresh,sum,*b,*afunc;
@@ -434,7 +426,7 @@ void nr_svdfit(x,y,sig,ndata,a,ma,u,v,w,chisq,wmax_thres,funcs,func_para1)
   b=nr_vector(1,ndata);
   afunc=nr_vector(1,ma);
   for (i=1;i<=ndata;i++) {
-    (*funcs)(x[i],(afunc+1),ma,func_para1);
+    ((nr_basis_func_t)funcs)(x[i],(afunc+1),ma,func_para1);
     tmp=1.0/sig[i];
     for (j=1;j<=ma;j++) u[i][j]=afunc[j]*tmp;
     b[i]=y[i]*tmp;
@@ -449,7 +441,7 @@ void nr_svdfit(x,y,sig,ndata,a,ma,u,v,w,chisq,wmax_thres,funcs,func_para1)
   nr_svbksb(u,w,v,ndata,ma,b,a);
   *chisq=0.0;
   for (i=1;i<=ndata;i++) {
-    (*funcs)(x[i],(afunc+1),ma,func_para1);
+    ((nr_basis_func_t)funcs)(x[i],(afunc+1),ma,func_para1);
     for (sum=0.0,j=1;j<=ma;j++) sum += a[j]*afunc[j];
     *chisq += (tmp=(y[i]-sum)/sig[i],tmp*tmp);
   }

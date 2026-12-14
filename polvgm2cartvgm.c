@@ -12,7 +12,6 @@
                   d_x vz d_y vz d_z vz
        
   
-      $Id: polvgm2cartvgm.c,v 1.4 2004/04/17 19:42:52 becker Exp $
 */
   
 #include "fstrack.h"

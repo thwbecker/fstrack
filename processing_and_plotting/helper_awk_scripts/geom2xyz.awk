@@ -2,7 +2,6 @@
 # for plotting with GMT 
 # parameters i, j pick the coordinates for projection
 #
-# $Id$
 # 
 BEGIN{
   f=0.017453293;

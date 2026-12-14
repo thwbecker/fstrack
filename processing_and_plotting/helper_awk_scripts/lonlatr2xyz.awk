@@ -8,7 +8,6 @@
 #
 # x y z     [ v1 v2 v3 ...]
 #
-# $Id: lonlat2xyz.awk,v 1.3 2003/12/01 02:42:50 becker Exp $
 #
 BEGIN{
   f=0.017453292519943296;

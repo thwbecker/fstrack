@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: sortpol.f,v 1.2 2005/11/28 01:39:23 becker Exp $
 c
 c
 cc SORTPOL helps sort polarization vectors by returning an index
@@ -48,13 +47,15 @@ c Set up unit normalized real polarization vector (pol), etc.
 c      print *,'SORTPOL sym=',sym
       do 20 i=1,6
             sum=0.0d0
-            do 10 j=1,3
+            DO j=1,3
                pol(i,j)=dreal(cpol(j,i))
-10             sum=sum+pol(i,j)**2
+               sum=sum+pol(i,j)**2
+            END DO
             if (sum.ne.0.0d0) then
                sum=dsqrt(sum)
-               do 15 j=1,3
-15                pol(i,j)=pol(i,j)/sum
+               DO j=1,3
+                  pol(i,j)=pol(i,j)/sum
+               END DO
             end if
             list(i)=i
             f_real(i)=dreal(q(3,i))

@@ -2,7 +2,6 @@
 
 rotates tensors
 
-$Id: sav2rotate.c,v 1.10 2016/09/05 04:44:47 becker Exp $
 
 
 */
@@ -32,7 +31,7 @@ int main(int argc, char **argv)
   my_boolean rescale = FALSE;
   int scca_old_mode = 1;
   FILE *in = stdin;
-  int n,i,j,nr;
+  int n,i,j;
   /* 
      defaults
   */

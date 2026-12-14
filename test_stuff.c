@@ -3,11 +3,10 @@
 
 int main(int argc, char **argv)
 {
-  int n,i,j,nharm,npara;
+  int n,i,nharm,npara;
   long int seed=-1;
-  COMP_PRECISION *x,*y,*a=NULL,*siga=NULL,xmod,z,s[36],
-    av[2]={1,1},bv[2]={.9,.9},t,p,
-    ave,adev,sdev,var,skew,curt,dx,arg,chi2,*sigy;
+  COMP_PRECISION *x,*y,*a=NULL,*siga=NULL,
+    ave,adev,sdev,var,skew,curt,dx,chi2,*sigy;
 
   myrand(&seed);
 

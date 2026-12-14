@@ -2,7 +2,6 @@
 #
 # plots grd files using a colorbar that conforms to the min and max of a file
 #
-# $Id: grd2map2,v 1.1 2002-10-21 16:48:10-07 tbecker Exp $ 
 #
 pname=`basename $0`
 if [ $# -lt 1 ];then

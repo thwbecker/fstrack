@@ -26,7 +26,6 @@ slightly modified from ah_cross_conv_1 to work with SAC files
 
 TWB
 
-$Id$
 
  */
 char *progname;

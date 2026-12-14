@@ -5,7 +5,6 @@ c
 c
 c       slight changes by TWB
 c
-c       $Id: pltpole.f,v 1.2 2004/07/23 23:18:19 becker Exp $
 c
 c...............................................................
 	subroutine pltpole(iax,c,xo,yo,R,ss)

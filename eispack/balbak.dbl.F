@@ -50,8 +50,9 @@ c
 c     .......... left hand eigenvectors are back transformed
 c                if the foregoing statement is replaced by
 c                s=1.0d0/scale(i). ..........
-         do 100 j = 1, m
-  100    z(i,j) = z(i,j) * s
+         DO j = 1, m
+         z(i,j) = z(i,j) * s
+         END DO
 c
   110 continue
 c     ......... for i=low-1 step -1 until 1,
@@ -60,7 +61,7 @@ c               igh+1 step 1 until n do -- ..........
          i = ii
          if (i .ge. low .and. i .le. igh) go to 140
          if (i .lt. low) i = low - ii
-         k = scale(i)
+         k = int(scale(i))
          if (k .eq. i) go to 140
 c
          do 130 j = 1, m

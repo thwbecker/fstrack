@@ -1,6 +1,6 @@
       subroutine vera_jacobi__(H,EIGEN,NN,MM,ERR)
-      double precision h,eigen,err
       integer mm,nn
+      double precision h(mm,mm),eigen(mm,mm),err
       call vera_jacobi(H,EIGEN,NN,MM,ERR)
       end
 
@@ -31,17 +31,19 @@ C
       ROTS=0
 C  EIGENVECTORS ARE FOUND AS THE PRODUCT MATRIX OF THE SEQUENCE OF
 C  ELEMENTARY ROTATIONS THAT BRING  H  INTO DIAGONAL FORM.
-      DO 110 J=1,N
-      DO 100 I=1,N
-100   EIGEN(I,J)=0.0d0
-110   EIGEN(J,J)=1.0d0
+      DO J=1,N
+      DO I=1,N
+      EIGEN(I,J)=0.0d0
+      END DO
+      EIGEN(J,J)=1.0d0
+      END DO
       IF (N.EQ.1) RETURN
 C  FIND THE  LARGEST  OFF-DIAGONAL ELEMNT AND PUT ITS POSITION IN P,Q
 C  ALSO SUM THE DIAGONAL ELEMENTS  ABSOLUTE VALUES
  200  BIG=0.0
       DIAG=0.0
-      DO 210 J=1,N
-      DO 210 I=1,J
+      DO J=1,N
+      DO I=1,J
       HIJ=H(I,J)
       IF (I.EQ.J) GO TO 205
       HABS=ABS(HIJ)
@@ -52,6 +54,8 @@ C  ALSO SUM THE DIAGONAL ELEMENTS  ABSOLUTE VALUES
       GO TO 210
 205   DIAG=DIAG+ABS(HIJ)
 210   CONTINUE
+      END DO
+      END DO
 C  CHECKS ERROR CRITERION
       IF (BIG.GT.DIAG*ERR) GO TO 300
       RETURN

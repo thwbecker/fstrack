@@ -7,7 +7,6 @@ cubic spline interpolation routines, modified from numerical recipes
 
 all routines changed to [0...n-1] convention
 
-$Id: spline.c,v 1.2 2004/03/03 20:47:23 becker Exp twb $
 
 */
 

@@ -2,7 +2,6 @@ c
 c
 c     routines that deal with velocity interpolation in time and space
 c
-c     $Id: velinterpol.F,v 1.9 2011/04/12 06:19:09 becker Exp $
 c
 c
 c     find the velocities (and their first derivatives, if icalc_der is set)
@@ -285,7 +284,6 @@ c     get_velocities
 c     inter_vel
 c     weights: for spatial interpolation
 c     
-c     $Id: velinterpol.F,v 1.9 2011/04/12 06:19:09 becker Exp $
 c
 c
 c     obtain the time-interpolated velocities while index

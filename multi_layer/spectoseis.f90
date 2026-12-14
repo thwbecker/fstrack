@@ -5,10 +5,9 @@
 !       
 !       minor modifications by Thorsten Becker
 !       
-!       $Id: spectoseis.f90,v 1.3 2010/03/04 21:51:31 becker Exp becker $
 !       
 !       
-!	program aniso_transient
+!       program aniso_transient
 !
 !       takes output of anianza (eigenvectors and reflection/transmission matrices),
 !       calculates time series
@@ -36,7 +35,6 @@
 !
 ! this file has the main routines
 !
-! $Id: spectoseis.f90,v 1.3 2010/03/04 21:51:31 becker Exp becker $
 !
 
 subroutine spec_read_file(specfile,qp,qsv,qsh,qpi,qsvi,qshi,&
@@ -56,23 +54,23 @@ subroutine spec_read_file(specfile,qp,qsv,qsh,qpi,qsvi,qshi,&
   complex, intent(out),dimension(1:imaxfreq) ::   ppmat,svpmat,shpmat,&
        psvmat,svsvmat,shsvmat,pshmat,svshmat,shshmat
 
-  real, intent(out),dimension(1:imaxfreq) ::	freq
+  real, intent(out),dimension(1:imaxfreq) ::    freq
   !
   ! local
   !
   
-  character (len=256)::		muell
+  character (len=256)::         muell
   integer :: i,status
   real :: real1,imag1,real2,imag2,real3,imag3
 
-  !	skip header and downgoing eigenvectors
+  !     skip header and downgoing eigenvectors
   do i=1,13
      read(specfile,*)
   end do
 
-  !	read upgoing eigenvectors (negative vertical slowness solutions)
-  !	order is qP (re(x), im(x), re(y), im(y), re(z), im(z)), next line
-  !	qS1, next line qS2
+  !     read upgoing eigenvectors (negative vertical slowness solutions)
+  !     order is qP (re(x), im(x), re(y), im(y), re(z), im(z)), next line
+  !     qS1, next line qS2
   read(specfile,*)  real1,imag1,real2,imag2,real3,imag3
   qp(1) = cmplx(real1,imag1)
   qp(2) = cmplx(real2,imag2)
@@ -86,12 +84,12 @@ subroutine spec_read_file(specfile,qp,qsv,qsh,qpi,qsvi,qshi,&
   qsh(2) = cmplx(real2,imag2)
   qsh(3) = cmplx(real3,imag3)
 
-  !	skip second layer eigenvectors and bottom layer downgoing eigenvectors
+  !     skip second layer eigenvectors and bottom layer downgoing eigenvectors
   do i = 1,11
      read(specfile,*)
   end do
 
-  !	read upgoing initial eigenvectors (negative vertical slowness solutions)
+  !     read upgoing initial eigenvectors (negative vertical slowness solutions)
   read(specfile,*)  real1,imag1,real2,imag2,real3,imag3
   qpi(1) = cmplx(real1,imag1)
   qpi(2) = cmplx(real2,imag2)
@@ -105,7 +103,7 @@ subroutine spec_read_file(specfile,qp,qsv,qsh,qpi,qsvi,qshi,&
   qshi(2) = cmplx(real2,imag2)
   qshi(3) = cmplx(real3,imag3)
 
-  !	skip travel times, free surface ref_u
+  !     skip travel times, free surface ref_u
   do i = 1,6
      read(specfile,*)
   end do
@@ -113,7 +111,7 @@ subroutine spec_read_file(specfile,qp,qsv,qsh,qpi,qsvi,qshi,&
 
   nfreq = 0
 
-  !	read reflection/transmission coefficients (incident/outgoing phase)
+  !     read reflection/transmission coefficients (incident/outgoing phase)
   do
      read(specfile,'(a5,f26.16)',iostat=status) muell, freq(nfreq+1)
      if (status<0) exit
@@ -160,21 +158,21 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
   integer,intent(in) ::  nfreq,imaxfreq,timefile ! samples, max samples, file I/O
   character (len=256), intent(in) :: bandphase !filter type: P, SKS, SK2, SI
   ! incidence vectors
-  complex,intent(in) ::	qp(3),qsv(3),qsh(3)
-  complex,intent(in) ::	qpi(3),qsvi(3),qshi(3)
+  complex,intent(in) :: qp(3),qsv(3),qsh(3)
+  complex,intent(in) :: qpi(3),qsvi(3),qshi(3)
   ! matriced
   complex, intent(in),dimension(1:imaxfreq) ::   ppmat,svpmat,shpmat,&
        psvmat,svsvmat,shsvmat,pshmat,svshmat,shshmat
   ! frequence content
-  real, dimension(1:imaxfreq),intent(in) ::	freq
+  real, dimension(1:imaxfreq),intent(in) ::     freq
   ! output 
   real, intent(out) :: dt
   integer, intent(out):: ntime
-  real, dimension(1:imaxfreq), intent(out) ::	pxtrace,pytrace,pztrace,svxtrace,svytrace,svztrace,shxtrace,shytrace,shztrace
+  real, dimension(1:imaxfreq), intent(out) ::   pxtrace,pytrace,pztrace,svxtrace,svytrace,svztrace,shxtrace,shytrace,shztrace
   !
   ! local
   !
-  !	taper in f domain (1) or not (0) 
+  !     taper in f domain (1) or not (0)
   integer, parameter :: taper = 1
   integer :: i,ierr
   ! flags
@@ -186,20 +184,20 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
   complex, dimension(1:imaxfreq) ::  shxspect,shyspect,shzspect
   !
   real, dimension(1:imaxfreq) :: af
-  real ::				highpasslow,highpasshigh,df
-  real ::				lowpasslow,lowpasshigh
-  integer ::			highpasslength,lowpasslength
+  real ::                               highpasslow,highpasshigh,df
+  real ::                               lowpasslow,lowpasshigh
+  integer ::                    highpasslength,lowpasslength
 
 
-  !	check whether initial P is dilatation or compression
+  !     check whether initial P is dilatation or compression
   dilatation = 0
   if(real(qpi(3))>0.) dilatation = 1
 
-  !	check SV polarity
+  !     check SV polarity
   svflip = 0
   if(real(qsvi(1))<0.) svflip = 1
 
-  !	check SH polarity
+  !     check SH polarity
   shflip = 0
   if(real(qshi(2))<0.) shflip = 1
   
@@ -207,21 +205,21 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
   !
   df = freq(2)
 
-  !	calculate spectra (eigenvectors times matrix coeffs)
-  !	incident P wave
+  !     calculate spectra (eigenvectors times matrix coeffs)
+  !     incident P wave
   pxspect = qp(1)*ppmat+qsv(1)*psvmat+qsh(1)*pshmat
   pyspect = qp(2)*ppmat+qsv(2)*psvmat+qsh(2)*pshmat
   pzspect = qp(3)*ppmat+qsv(3)*psvmat+qsh(3)*pshmat
-  !	incident SV
+  !     incident SV
   svxspect = qp(1)*svpmat+qsv(1)*svsvmat+qsh(1)*svshmat
   svyspect = qp(2)*svpmat+qsv(2)*svsvmat+qsh(2)*svshmat
   svzspect = qp(3)*svpmat+qsv(3)*svsvmat+qsh(3)*svshmat
-  !	incident SH
+  !     incident SH
   shxspect = qp(1)*shpmat+qsv(1)*shsvmat+qsh(1)*shshmat
   shyspect = qp(2)*shpmat+qsv(2)*shsvmat+qsh(2)*shshmat
   shzspect = qp(3)*shpmat+qsv(3)*shsvmat+qsh(3)*shshmat
 
-  !	getts returns time series, # time points, dt
+  !     getts returns time series, # time points, dt
   call getts(pxspect, nfreq,df,taper,pxtrace, ntime,dt)
   call getts(pyspect, nfreq,df,taper,pytrace, ntime,dt)
   call getts(pzspect, nfreq,df,taper,pztrace, ntime,dt)
@@ -232,7 +230,7 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
   call getts(shyspect,nfreq,df,taper,shytrace,ntime,dt)
   call getts(shzspect,nfreq,df,taper,shztrace,ntime,dt)
 
-  !	change to z positive up coordinate system
+  !     change to z positive up coordinate system
   call flipsign(pytrace, ntime,imaxfreq)
 
   call flipsign(pztrace, ntime,imaxfreq)
@@ -240,24 +238,24 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
 
   call flipsign(svztrace,ntime,imaxfreq)
   call flipsign(shytrace,ntime,imaxfreq)
-  call flipsign(shztrace,ntime,imaxfreq)	
+  call flipsign(shztrace,ntime,imaxfreq)
 
 
-  !	flip all P components if initial P was dilatation
+  !     flip all P components if initial P was dilatation
   if(dilatation.eq.1) then
      call flipsign(pxtrace,ntime,imaxfreq)
      call flipsign(pytrace,ntime,imaxfreq)
      call flipsign(pztrace,ntime,imaxfreq)
   endif
 
-  !	correct SV polarity if necessary
+  !     correct SV polarity if necessary
   if(svflip.eq.1) then
      call flipsign(svxtrace,ntime,imaxfreq)
      call flipsign(svytrace,ntime,imaxfreq)
      call flipsign(svztrace,ntime,imaxfreq)
   endif
 
-  !	correct SH polarity if necessary
+  !     correct SH polarity if necessary
   if(shflip.eq.1) then
      call flipsign(shxtrace,ntime,imaxfreq)
      call flipsign(shytrace,ntime,imaxfreq)
@@ -271,19 +269,19 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
         write(timefile,('(10f26.16)')) (i-1)*dt, &
              pxtrace(i),pytrace(i),pztrace(i),&
              svxtrace(i),svytrace(i),svztrace(i),&  
-             shxtrace(i),shytrace(i),shztrace(i)	  
+             shxtrace(i),shytrace(i),shztrace(i)
      end do
   endif
-  !	print*, 'nsamp ',ntime,' samprate ',dt
-  ! 	apply lh filter (same as in pol)
-  !	15 - 33 sec bandpass
-  !	highpasslow = 0.03
-  !	highpasslow = 0.01
-  !	highpasshigh = 0.5/dt
-  !	highpasslength = 121/dt+1
-  !	lowpasslow = 0.0
-  !	lowpasshigh = 0.067
-  !	lowpasslength = 15/dt+1
+  !     print*, 'nsamp ',ntime,' samprate ',dt
+  !     apply lh filter (same as in pol)
+  !     15 - 33 sec bandpass
+  !     highpasslow = 0.03
+  !     highpasslow = 0.01
+  !     highpasshigh = 0.5/dt
+  !     highpasslength = 121/dt+1
+  !     lowpasslow = 0.0
+  !     lowpasshigh = 0.067
+  !     lowpasslength = 15/dt+1
 
   ! FILTERING
 
@@ -308,7 +306,7 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
      !       
      !       write(0,*)'using SKS  filter'
      highpasslow = 0.0
-     highpasshigh = 0.3	! 3.3s
+     highpasshigh = 0.3 ! 3.3s
      highpasslength = 11
      lowpasslow = 0.0
      lowpasshigh = 0.1    ! 10s
@@ -318,41 +316,41 @@ subroutine spec_compute_seis(bandphase,qp,qsv,qsh,qpi,qsvi,qshi,&
      !       modified SKS splitting, center period 12.5s, used for splitting intensity
      !       
      !       
-     !	   write(0,*)'using splitting intensity filter'
+     !     write(0,*)'using splitting intensity filter'
      highpasslow = 0.066
      highpasshigh = 0.01
-     highpasslength = 7.5/dt+1
+     highpasslength = int(7.5/dt+1)
      lowpasslow = 0.0
      lowpasshigh = 0.1
      lowpasslength = 51
 
 
-     !	  highpasslow = 0.0
-     !	  highpasshigh = 0.15
-     !	  highpasslength = 3.5/dt+1
-     !	  lowpasslow = 0.0
-     !	  lowpasshigh = 0.05
-     !	  lowpasslength = 3.5/dt+1
+     !    highpasslow = 0.0
+     !    highpasshigh = 0.15
+     !    highpasslength = 3.5/dt+1
+     !    lowpasslow = 0.0
+     !    lowpasshigh = 0.05
+     !    lowpasslength = 3.5/dt+1
   else if(bandphase(1:3)=='SK2') then
      !
      !       modified SKS splitting, center period 12.5s
      !
      highpasslow = 0.0
      highpasshigh = 0.33 !  3s
-     highpasslength = 3.5/dt+1
+     highpasslength = int(3.5/dt+1)
      lowpasslow = 0.0
      lowpasshigh = 0.05  ! 20s
-     lowpasslength = 3.5/dt+1
+     lowpasslength = int(3.5/dt+1)
   else if(bandphase(1:3)=='SK3') then
      !
      !       modified SKS splitting, center period 15s
      !
      highpasslow = 0.0
      highpasshigh = 0.1 !  10s
-     highpasslength = 3.5/dt+1
+     highpasslength = int(3.5/dt+1)
      lowpasslow = 0.0
      lowpasshigh = 0.05  ! 20s
-     lowpasslength = 3.5/dt+1
+     lowpasslength = int(3.5/dt+1)
   else  
      return ! back to main if filter undefined
   endif
@@ -390,8 +388,8 @@ subroutine flipsign(trace,npoints,imaxfreq)
 
   implicit none
   integer, intent(in) :: imaxfreq,npoints
-  integer	::			ipoint
-  real, dimension(1:imaxfreq) ::	trace
+  integer       ::                      ipoint
+  real, dimension(1:imaxfreq) ::        trace
 
 
   do ipoint = 1, npoints
@@ -400,7 +398,7 @@ subroutine flipsign(trace,npoints,imaxfreq)
 
   return
 end subroutine flipsign
-	
+
 
 !
 ! print seismograms to filtfile, and transverse/radial component to sifile if 
@@ -411,9 +409,9 @@ subroutine spec_print_seis(dt,imaxfreq,pxtrace,pytrace,pztrace,svxtrace,svytrace
   ! input
   integer, intent(in) :: ntime,filtfile,imaxfreq
   real, intent(in) :: dt
-  real, intent(in),dimension(1:imaxfreq) ::	pxtrace,pytrace,pztrace
-  real, intent(in),dimension(1:imaxfreq) ::	svxtrace,svytrace,svztrace
-  real, intent(in),dimension(1:imaxfreq) ::	shxtrace,shytrace,shztrace
+  real, intent(in),dimension(1:imaxfreq) ::     pxtrace,pytrace,pztrace
+  real, intent(in),dimension(1:imaxfreq) ::     svxtrace,svytrace,svztrace
+  real, intent(in),dimension(1:imaxfreq) ::     shxtrace,shytrace,shztrace
   
   integer :: i
 
@@ -423,8 +421,8 @@ subroutine spec_print_seis(dt,imaxfreq,pxtrace,pytrace,pztrace,svxtrace,svytrace
   do i = 1,ntime
      ! don't change the output format here, skssplit_xcorr relies on it
      write(filtfile,('(10f26.16)')) (i-1)*dt, pxtrace(i),pytrace(i),pztrace(i),&
-          svxtrace(i),svytrace(i),svztrace(i),	  &
-          shxtrace(i),shytrace(i),shztrace(i)	  
+          svxtrace(i),svytrace(i),svztrace(i),    &
+          shxtrace(i),shytrace(i),shztrace(i)
   end do
   
 end subroutine spec_print_seis
@@ -437,9 +435,12 @@ subroutine spec_print_rt_seis(dt,ntime,imaxfreq,&
   ! input
   integer, intent(in) :: ntime,sifile,imaxfreq
   real, intent(in) :: dt
-  real, intent(in),dimension(1:imaxfreq) ::	svxtrace,svytrace,svztrace
+  real, intent(in),dimension(1:imaxfreq) ::     svxtrace,svytrace,svztrace
   integer :: i
 
+  ! svztrace is not used here, referenced only to avoid an unused
+  ! dummy argument warning
+  if (.false.) print *,svztrace(1)
   ! save the transverse and radial component for splitting intensity work
   write(sifile,('(2(e26.14,1x))'))dt,dt
   do i = 1,ntime

@@ -7,7 +7,6 @@
   on output, each tracer will have only one state, corresponding to the initial 
   position and the time it took for convergence
 
-  $Id: calc_lyapunov.c,v 1.8 2004/04/22 14:10:44 becker Exp becker $
 
 
 */

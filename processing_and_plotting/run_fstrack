@@ -1,7 +1,6 @@
 #!/bin/bash
 #
 # run various types of finite strain calculations
-# $Id: run_fstrack,v 1.14 2007/08/20 00:21:55 twb Exp becker $
 #
 wstrain=${1-1}			# loop through -bs type finite strains
 wtime=${2-0}			# loop through -bt type backward times

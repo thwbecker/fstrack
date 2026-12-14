@@ -1,6 +1,5 @@
 //
 // header files with constants for fstrack
-// $Id: fstrack.h,v 1.37 2016/09/05 04:44:58 becker Exp $
 //
 //#define FSTRACK_DEBUG
 #ifndef __FSTRACK_HEADER_SOURCED__

@@ -9,7 +9,6 @@
 ! and source code comments for details and description
 !  
 !
-! $Id: vera_split.f90,v 1.2 2010/03/04 21:51:31 becker Exp becker $
 !
 ! reads anicake-aniso_t_S output and calculates splitting parameters:
 ! grid search over rotation/delay using cross correlation
@@ -48,17 +47,17 @@ subroutine vera_split(t,svr,svt,npts,fastaz,deltat,misfit,null)
   real,intent(out) :: misfit,fastaz,deltat ! splitting parameters, fastaz in degree, delta in s
   integer,intent(out) :: null   ! null flag
 
-  integer ::		i,ipeakr,ipeakt
-  integer ::		nwin,nwinhalf,allnshiftmax,nshift
-  integer ::		nshiftmax,nshiftmin
-  real    ::		svrpeak,svtpeak,svrpeaktime,svtpeaktime,dt
-  real    ::		winsec,alpha,alphainc,allcoeffmax,maxalpha
-  real    ::		coeffmax,scalemax,coeffmin,scalemin,abscoeffmax
-  real    ::		pi,dum,rms(2)
+  integer ::            i,ipeakr,ipeakt
+  integer ::            nwin,nwinhalf,allnshiftmax,nshift
+  integer ::            nshiftmax,nshiftmin
+  real    ::            svrpeak,svtpeak,svrpeaktime,svtpeaktime,dt
+  real    ::            winsec,alpha,alphainc,allcoeffmax,maxalpha
+  real    ::            coeffmax,scalemax,coeffmin,scalemin,abscoeffmax
+  real    ::            pi,rms(2)
   real    ::            sin_alpha, cos_alpha,pi_fac,pi_half
-  parameter 		(pi=3.14159265358979323846264d0,&
-            pi_fac = 57.295779513082320876798154814105d0,&
-            pi_half = 1.57079632679489661d0)
+  parameter             (pi=real(3.14159265358979323846264d0),&
+            pi_fac = real(57.295779513082320876798154814105d0),&
+            pi_half = real(1.57079632679489661d0))
   real, dimension(:), allocatable :: fast,slow
   real, dimension(-1000:1000) :: xcorrfn
   
@@ -127,6 +126,7 @@ subroutine vera_split(t,svr,svt,npts,fastaz,deltat,misfit,null)
   allcoeffmax = 0.
   allnshiftmax = 0
   maxalpha = -99.
+  nshift = 0
   do while (alpha < pi_half)
      sin_alpha = sin(alpha)
      cos_alpha = cos(alpha)
@@ -152,7 +152,7 @@ subroutine vera_split(t,svr,svt,npts,fastaz,deltat,misfit,null)
      alpha = alpha + alphainc
   end do
 
-  misfit=1.0d0-allcoeffmax
+  misfit=real(1.0d0-allcoeffmax)
   if(allnshiftmax < 2)then
      null=1
      fastaz = 0.0d0

@@ -4,7 +4,6 @@
 !
 !  minor changes by TWB
 !
-!  $Id: drex_deriv.f90,v 1.10 2011/04/12 06:18:38 becker Exp $
 !
 !  input:
 !
@@ -210,9 +209,9 @@ SUBROUTINE drex_deriv_ftrn(l,e,epsnot,size,acs,acs_ens, &
         ioff = (i-1)*3
 ! those should be local shear stresses normalized by the 
 ! reference shear stress        
-        gamma_save(ioff+1) = ABS(gam(1)*gam0)**xc5
-        gamma_save(ioff+2) = ABS(gam(2)*gam0)**xc5
-        gamma_save(ioff+3) = ABS(gam(3)*gam0)**xc5
+        gamma_save(ioff+1) = real(ABS(gam(1)*gam0)**xc5)
+        gamma_save(ioff+2) = real(ABS(gam(2)*gam0)**xc5)
+        gamma_save(ioff+3) = real(ABS(gam(3)*gam0)**xc5)
      endif
 
 !!! dislocation density calculation

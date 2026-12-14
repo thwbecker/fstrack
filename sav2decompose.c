@@ -29,7 +29,6 @@ scca_old_mode:
 scca_old_mode: 1: only find best-fit, and align
                0: find best and worst fit, and use those as a coordinate system
 
-$Id: sav2decompose.c,v 1.16 2016/09/05 04:44:47 becker Exp $
 
 
 */
@@ -134,15 +133,14 @@ void print_tens_decomp(COMP_PRECISION *,my_boolean, int);
 
 int main(int argc, char **argv)
 {
-  COMP_PRECISION sav[36],savi[36],savir[36],savt[36],x[3],remainder,perc,sav1[36],sav2[36],
+  COMP_PRECISION sav[36],savi[36],savir[36],savt[36],sav1[36],
     tiaxis[6],kmod,gmod,vs1,vs2,vsmean,vel[9],*zlevel=NULL,sav_scc[36],vsh,vsv,
-    symm_frac[6],ddummy,ciso[36],t,p,z,dz,evec[3],tiamp,xp[3],scc_irot[9],
+    symm_frac[6],ciso[36],t,p,z,dz,tiamp,scc_irot[9],
     chex[36],ctet[36],cort[36],cmon[36],ctri[36],xloc[3],vs[2],vp[2],
     inc,azi,cbfhex[36],cbfort[36],gl[2],cn[2],ca[2],ba[2],hf[2],lmod,nmod,
     amod,cmod,fmod;
-  int i,j,n,nr,nz,tioff;
+  int i,j,n,nz,tioff;
   FILE *in,*out;
-  char types[2];
   /* 
 
   default values
@@ -693,7 +691,10 @@ int main(int argc, char **argv)
   case SAV2DMODE_OLD_CIJ_ZIN:
   case SAV2DMODE_NEW_CIJ_ZIN:
     fprintf(stderr,"%s: which depth to evaluate tensor? [km]\n",argv[0]);
-    fscanf(stdin,FLT_FORMAT,&z);
+    if(fscanf(stdin,FLT_FORMAT,&z)!=1){
+      fprintf(stderr,"%s: depth read error\n",argv[0]);
+      exit(-1);
+    }
     fprintf(stderr,"%s: output: z T p Cij\n",argv[0]);
     t = temperature_model(z,1) + delta_T;
     p = pressure_model(z);

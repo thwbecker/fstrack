@@ -1,7 +1,6 @@
 #
 # mean and fast, inaccurate stddev for all columns
 #
-# $Id: meanandstddevallcol.awk,v 1.2 2005/07/16 00:14:14 becker Exp becker $
 #
 BEGIN{
 }

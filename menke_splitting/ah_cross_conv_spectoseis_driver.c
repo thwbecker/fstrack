@@ -3,9 +3,9 @@
 #define DTOR (3.141592654/180.0)
 
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
-#include <rpc/rpc.h>
 #include "SHahhead.h"
 /* 
 
@@ -15,12 +15,11 @@ this code is based on bill menke's ah_cross_conv_1
 as of Oct 2005
 
 
-Comments by TWB (twb@usc.edu)
+Comments by TWB (thwbecker@post.harvard.edu)
 
 - I changed the I/O so that spectoseis output is read for radial and
 transverse components, and to make things interoperable Vera' routines
 
-$Id: ah_cross_conv_spectoseis.c,v 1.4 2005/10/22 01:37:43 becker Exp becker $ 
 
 
 */
@@ -29,13 +28,11 @@ void ah_cross_conv_spectoseis(float *,float *,float *,
 
 char *progname;
 
-main(argc,argv)
-     int argc;
-     char *argv[];
+int main(int argc, char *argv[])
 {
   FILE *in;
   float *data1, *data2,*time;
-  int i, n;
+  int n;
   float azi,rayp,delta,phi,Rmin;
 
   progname = argv[0];

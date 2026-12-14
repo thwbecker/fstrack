@@ -8,7 +8,6 @@
    broken because of single/double precision issue, don't want to fix
    right now
 
-   $Id: cart_tester.c,v 1.2 2004/04/19 18:40:51 becker Exp $
 
 */
 #define ASPECT_RATIO 2.0

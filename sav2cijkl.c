@@ -34,7 +34,6 @@ tensor for aniso_scale = 1, isotropic tensor for aniso_scale = 0
 
 
 
-$Id: sav2cijkl.c,v 1.10 2016/09/05 04:44:47 becker Exp $
 
 
 */
@@ -47,7 +46,7 @@ int main(int argc, char **argv)
     sav_scc[36],scc_irot[9];
   double rho,beta,aniso_scale;
   my_boolean rotate = FALSE, rescale = FALSE;
-  int i,nr,n,j,iop=FTRN_STDOUT;
+  int i,n,iop=FTRN_STDOUT;
   FILE *in;
   int scca_old_mode = 1;
   /* 

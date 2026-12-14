@@ -26,7 +26,6 @@ dp->dxsave is the approximate time interval at which to save intermediate steps
 this routine assumes that x[0..2] are locations, x[3...11] are strains,
 and the rest is dealt with by DREX
 
-$Id: odeint.c,v 1.9 2010/12/31 18:59:17 becker Exp $
 
 */
 #include "fstrack_flow.h"

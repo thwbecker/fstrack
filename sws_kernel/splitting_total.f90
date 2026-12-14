@@ -10,7 +10,6 @@
 ! slight modifications by TWB
 
 !
-! $Id: splitting_total.f90,v 1.5 2005/11/10 23:37:27 becker Exp becker $
 !
 
 !----------------------------------------------------------------------------

@@ -72,14 +72,21 @@ c
 c     ------------------------------------------------------------------
 c
       ierr = 0
+c     initialized only to avoid compiler warnings, all are set before use
+      l = 0
+      m = 0
+      p = 0.0
+      r = 0.0
+      s = 0.0
       norm = 0.0d0
       k = 1
 c     .......... store roots isolated by balanc
 c                and compute matrix norm ..........
       do 50 i = 1, n
 c
-         do 40 j = k, n
-   40    norm = norm + abs(h(i,j))
+         DO j = k, n
+         norm = norm + abs(h(i,j))
+         END DO
 c
          k = i
          if (i .ge. low .and. i .le. igh) go to 50
@@ -117,8 +124,9 @@ c     .......... form shift ..........
 c     .......... form exceptional shift ..........
       t = t + x
 c
-      do 120 i = low, en
-  120 h(i,i) = h(i,i) - x
+      DO i = low, en
+      h(i,i) = h(i,i) - x
+      END DO
 c
       s = abs(h(en,na)) + abs(h(na,enm2))
       x = 0.75d0 * s
@@ -294,7 +302,9 @@ c     .......... for en=n step -1 until 1 do -- ..........
          p = wr(en)
          q = wi(en)
          na = en - 1
-         if (q) 710, 600, 800
+         if ((q).lt.0) go to 710
+         if ((q).eq.0) go to 600
+         go to 800
 c     .......... real vector ..........
   600    m = en
          h(en,en) = 1.0d0
@@ -305,8 +315,9 @@ c     .......... for i=en-1 step -1 until 1 do -- ..........
             w = h(i,i) - p
             r = 0.0d0
 c
-            do 610 j = m, en
-  610       r = r + h(i,j) * h(j,en)
+            DO j = m, en
+            r = r + h(i,j) * h(j,en)
+            END DO
 c
             if (wi(i) .ge. 0.0d0) go to 630
             zz = w
@@ -421,25 +432,28 @@ c                vectors of isolated roots ..........
       do 840 i = 1, n
          if (i .ge. low .and. i .le. igh) go to 840
 c
-         do 820 j = i, n
-  820    z(i,j) = h(i,j)
+         DO j = i, n
+         z(i,j) = h(i,j)
+         END DO
 c
   840 continue
 c     .......... multiply by transformation matrix to give
 c                vectors of original full matrix.
 c                for j=n step -1 until low do -- ..........
-      do 880 jj = low, n
+      DO jj = low, n
          j = n + low - jj
          m = min0(j,igh)
 c
-         do 880 i = low, igh
+         DO i = low, igh
             zz = 0.0d0
 c
-            do 860 k = low, m
-  860       zz = zz + z(i,k) * h(k,j)
+            DO k = low, m
+            zz = zz + z(i,k) * h(k,j)
+            END DO
 c
             z(i,j) = zz
-  880 continue
+         END DO
+      END DO
 c
       go to 1001
 c     .......... set error -- all eigenvalues have not

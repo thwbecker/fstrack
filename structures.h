@@ -3,7 +3,6 @@
 
  STRUCTURES for fstrack program 
 
- $Id: structures.h,v 1.18 2006/06/15 20:23:06 becker Exp becker $
 
 */
 #include "precision.h"

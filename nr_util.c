@@ -11,9 +11,8 @@ general numerical recipes routines
 
 
 */
-int *nr_ivector(nl,nh)
-     long nh,nl;
-     /* allocate an int vector with subscript range v[nl..nh] */
+int *nr_ivector(long nl, long nh)
+/* allocate an int vector with subscript range v[nl..nh] */
 {
   int *v;
   
@@ -22,17 +21,14 @@ int *nr_ivector(nl,nh)
   return v-nl+NR_END;
 }
 
-void nr_free_matrix(m,nrl,nrh,ncl,nch)
-COMP_PRECISION **m;
-long nch,ncl,nrh,nrl;
+void nr_free_matrix(COMP_PRECISION **m, long nrl, long nrh, long ncl, long nch)
 /* free a COMP_PRECISION matrix allocated by matrix() */
 {
   free((NR_FREE_ARG) (m[nrl]+ncl-NR_END));
   free((NR_FREE_ARG) (m+nrl-NR_END));
 }
 
-COMP_PRECISION **nr_matrix(nrl,nrh,ncl,nch)
-long nch,ncl,nrh,nrl;
+COMP_PRECISION **nr_matrix(long nrl, long nrh, long ncl, long nch)
 /* allocate a COMP_PRECISION matrix with subscript range m[nrl..nrh][ncl..nch] */
 {
   long i, nrow=nrh-nrl+1,ncol=nch-ncl+1;
@@ -55,8 +51,7 @@ long nch,ncl,nrh,nrl;
   /* return pointer to array of pointers to rows */
   return m;
 }
-COMP_PRECISION *nr_vector(nl,nh)
-long nh,nl;
+COMP_PRECISION *nr_vector(long nl, long nh)
 /* allocate a vector with subscript range v[nl..nh] */
 {
   COMP_PRECISION *v;
@@ -74,9 +69,7 @@ void nr_error(char *error_text)
   fprintf(stderr,"...now exiting to system...\n");
   exit(-1);
 }
-void nr_free_vector(v,nl,nh)
-COMP_PRECISION *v;
-long nh,nl;
+void nr_free_vector(COMP_PRECISION *v, long nl, long nh)
 /* free a float vector allocated with vector() */
 {
   free((NR_FREE_ARG) (v+nl-NR_END));
@@ -85,9 +78,7 @@ long nh,nl;
    Gauss Jordan matrix elimation 
    returns non-zero, if error
 */
-int nr_gaussj(a,n,b,m)
-     COMP_PRECISION **a,**b;
-     int m,n;
+int nr_gaussj(COMP_PRECISION **a, int n, COMP_PRECISION **b, int m)
 {
   int *indxc,*indxr,*ipiv;
   int i,icol,irow,j,k,l,ll;

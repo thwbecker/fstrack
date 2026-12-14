@@ -26,7 +26,6 @@ parameters:
 densities: 3.35  for olivine, approx
            3.353 for olivine/enstatite(30%)
 
-$Id: sav2splitting.c,v 1.11 2010/12/31 18:59:17 becker Exp $
 
 
 */
@@ -71,7 +70,7 @@ int main(int argc, char **argv)
     /* magnitude of the fitting terms */
     *ma_fazi,*msa_fazi,
     *ma_dt,*msa_dt;
-  int i,nr,n,j,iop=FTRN_STDOUT,output_format,npara,tioff;
+  int i,n,j,iop=FTRN_STDOUT,output_format,npara,tioff;
   int n_azi,n_inc,nharm;	
   static COMP_PRECISION azi_min,azi_max,inc_min,inc_max,inc_def;
   static COMP_PRECISION rho, layerd;
@@ -191,7 +190,8 @@ int main(int argc, char **argv)
     /* scan through indicence  */
     inc_min = 3;inc_max = 15.0;n_inc = 5;break;
   case SPLITTING_BEST_FIT:
-    break;
+    /* single incidence angle, as for the scan and stats modes */
+    inc_min = inc_def;inc_max = inc_min;n_inc = 1;break;
   default:
     inc_min = inc_def;inc_max = inc_min;n_inc = 1;break;
   }

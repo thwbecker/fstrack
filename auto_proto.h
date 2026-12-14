@@ -176,6 +176,8 @@ void get_lin_int_weights(double, double *, int, int *, int *, double *, double *
 double lin_inter(double, double *, double *, int);
 int read_sym_6by6(double *, FILE *);
 double restrict_ani_factor(int, double);
+void fs_snprintf(char *, size_t, const char *, ...);
+void fread_check(void *, size_t, size_t, FILE *, char *);
 /* my_mem_util.c */
 /* nr_util.c */
 int *nr_ivector(long, long);

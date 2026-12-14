@@ -2,9 +2,8 @@
 # this is taken almost verbatim from Christian Moder's Diplomarbeit,
 # LMU, 2006
 #
-# slightly modified by Thorsten Becker twb@usc.edu
+# slightly modified by Thorsten Becker thwbecker@post.harvard.edu
 #
-# $Id: vtk_make_beachball.awk,v 1.1 2014/05/06 22:50:06 becker Exp becker $
 #
 # for each beach ball:
 #

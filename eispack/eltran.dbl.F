@@ -47,8 +47,9 @@ c
 c     .......... initialize z to identity matrix ..........
       do 80 j = 1, n
 c
-         do 60 i = 1, n
-   60    z(i,j) = 0.0d0
+         DO i = 1, n
+         z(i,j) = 0.0d0
+         END DO
 c
          z(j,j) = 1.0d0
    80 continue
@@ -60,8 +61,9 @@ c     .......... for mp=igh-1 step -1 until low+1 do -- ..........
          mp = igh - mm
          mp1 = mp + 1
 c
-         do 100 i = mp1, igh
-  100    z(i,mp) = a(i,mp-1)
+         DO i = mp1, igh
+         z(i,mp) = a(i,mp-1)
+         END DO
 c
          i = int(mp)
          if (i .eq. mp) go to 140

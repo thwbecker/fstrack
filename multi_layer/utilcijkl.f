@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: utilcijkl.f,v 1.4 2010/03/04 21:51:31 becker Exp $
 c
 c
 c
@@ -535,7 +534,7 @@ c
       enddo
 
 c
-900   return
+      return
       end
 c
 c

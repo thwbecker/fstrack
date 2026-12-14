@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: getts.f,v 1.1 2005/03/23 20:29:35 becker Exp $
 c
 c
 cc GETTS gets the time series from a complex spectrum using a cosine
@@ -27,6 +26,8 @@ c
       subroutine GETTS(specin,nfreq,df,ntap,tsout,ntpts,dt)
 c
       real filcof(16385),tsout(32768),ts(32768)
+c     large work array, kept in static storage (as the compiler did anyway)
+      save filcof
       complex specin(16385),spec(16385)
       equivalence (spec(1),ts(1))
 
@@ -58,8 +59,9 @@ C
       if (ntap.eq.1) then
            CALL TAPER(FH1,FH2,FL1,FL2,FILCOF,DT,NF)
       end if
-           DO 7362 N3=1,NF
-7362       FILCOF(N3)=DF*FILCOF(N3)
+           DO N3=1,NF
+           FILCOF(N3)=DF*FILCOF(N3)
+           END DO
 C
 C  THE ZERO FREQUENCY COMPONENT OF SPCTRA IS SET UP
 C  WITH THE DC COMPONENT IN THE REAL PART AND THE
@@ -99,10 +101,12 @@ C  RESULT IN FC.
       PI=3.1415927
       TIME=(NF-1)*DT*2.
       DF=1./TIME
-      ILL=FL1*TIME+1
-      IRL=FL2*TIME+1
-      ILH=FH1*TIME+1
-      IRH=FH2*TIME+1
+      ILL=INT(FL1*TIME+1)
+      IRL=INT(FL2*TIME+1)
+      ILH=INT(FH1*TIME+1)
+      IRH=INT(FH2*TIME+1)
+      DFH=0.
+      DFL=0.
       IF (IRH.NE.ILH) DFH=PI/FLOAT(IRH-ILH)
       IF (IRL.NE.ILL) DFL=PI/FLOAT(IRL-ILL)
       DO 100 I=1,NF

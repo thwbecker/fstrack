@@ -7,9 +7,10 @@
 #define DPHI   (1)
 
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include <math.h>
 //#include <sunmath.h>
-#include <malloc.h>
 #include <rpc/rpc.h>
 #include "SHahhead.h"
 
@@ -17,23 +18,35 @@ double lagdot( float *, int, float *, int, int );
 
 char *progname;
 
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	FILE *f1, *f2, *f3, *f4;
 	XDR in1, in2, out;
 	ahhed head1[MAXTRACES], head2[MAXTRACES];
 	float *data1[MAXTRACES], *data2[MAXTRACES], *data3, *data4;
-	int i, j, n, ii, jj, kk, maxtau, itheta, iphi, itau1, itau2, first, firstingroup, ntraces;
-	int tau1, tau2, tau1min, tau2min, maxn, tau1min0, tau2min0;
+	int j, n, ii, jj, kk, maxtau, itheta, iphi, itau1, itau2, first, firstingroup, ntraces;
+	int tau1, tau2, tau1min, tau2min, maxn;
 	double theta, phi, ct, st, cp, sp, ap[4], bp[4], a[4], b[4];
-	double  E, Emin, taumax, thetamin, phimin;
-	double Ea, Eb, R, delta, Rall, Rallmin, Rallmin0;
+	double  E, taumax, thetamin, phimin;
+	double Ea, Eb, R, delta, Rall, Rallmin;
 	float distance, az, baz[MAXTRACES];
 	int clag[4], rtflag;
 	double cbaz[MAXTRACES], sbaz[MAXTRACES];
-	double tau1mingroup, tau2mingroup, Rallmingroup, faz1, faz2;
+	double tau1mingroup, tau2mingroup, Rallmingroup;
 
 	progname=argv[0];
+	/* initialized here only to avoid compiler warnings, the scan below assigns them */
+	Rallmin = 0.0;
+	Rallmingroup = 0.0;
+	delta = 0.0;
+	maxn = 0;
+	maxtau = 0;
+	phimin = 0.0;
+	tau1min = 0;
+	tau1mingroup = 0.0;
+	tau2min = 0;
+	tau2mingroup = 0.0;
+	thetamin = 0.0;
 
 	if( argc != 7 ) {
 		fprintf(stderr,"usage: %s rt max_lag radial_ah_file tangential_ah_file output_ah_file error_surface_text_file > results_text_file\n",argv[0]);
@@ -132,7 +145,7 @@ main(int argc, char *argv[])
 	xdrstdio_create(&out,  f3,  XDR_ENCODE);
 
 	j=0;
-	while( xdr_getrecord2(&(head1[j]),&(data1[j]),&in1) == 0 ) {
+	while( xdr_getrecord2(&(head1[j]),(char **)&(data1[j]),&in1) == 0 ) {
 
 		if( j==0 ) {
 			delta=head1[j].record.delta;
@@ -143,7 +156,7 @@ main(int argc, char *argv[])
 			maxn=head1[j].record.ndata;
 			}
 
-		if( xdr_getrecord2(&(head2[j]),&(data2[j]), &in2) != 0 ) {
+		if( xdr_getrecord2(&(head2[j]),(char **)&(data2[j]), &in2) != 0 ) {
 			fprintf(stderr,"error: %s: cant read record %d in ah_file_2\n", argv[0], j );
 			exit(-1);
 			}
@@ -328,13 +341,13 @@ main(int argc, char *argv[])
 				}
 			}
 
-		maxamp(&head1,data3);
-                if( xdr_putrecord(&head1,data3,&out) != 0) {
+		maxamp(head1,(char *)data3);
+                if( xdr_putrecord(head1,(char *)data3,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }
-		maxamp(&head1,data4);
-                if( xdr_putrecord(&head1,data4,&out) != 0) {
+		maxamp(head1,(char *)data4);
+                if( xdr_putrecord(head1,(char *)data4,&out) != 0) {
                         fprintf(stderr,"Error writing record %d %s\n",j,progname);
                         exit(-1);
                         }

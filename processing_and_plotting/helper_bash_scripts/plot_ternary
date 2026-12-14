@@ -29,7 +29,6 @@
 # for further settings, see below
 #
 # (C) Thorsten Becker (thorstinski-at-gmail.com)
-# $Id: plot_ternary,v 1.2 2012/06/27 22:23:32 becker Exp $
 #
 file=${1-tmp.xyz} # input file name
 grid_density=${2-0}		# generate an density of samples grid

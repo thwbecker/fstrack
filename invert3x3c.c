@@ -10,7 +10,6 @@
   this routine has the equivalent functionality to invert3x3 which 
   is in FORTRAN. However, it is five times faster
 
-  $Id: invert3x3c.c,v 1.3 2004/04/19 18:41:26 becker Exp $
 
 */
 void invert3x3c(COMP_PRECISION *a, COMP_PRECISION *ainv)

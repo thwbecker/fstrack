@@ -1,11 +1,9 @@
 #include <stdio.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <ctype.h>
 #include <math.h>
 
-gauss(a,vec,n,nstore,test,ierror,itriag)
-double *a, vec[], test;
-int n, nstore, *ierror, itriag;
+void gauss(double *a, double vec[], int n, int nstore, double test, int *ierror, int itriag)
 {
  
 /* subroutine gauss, by william menke */
@@ -25,6 +23,7 @@ int n, nstore, *ierror, itriag;
 	double big, testa, b, sum;
 	
 
+	i=0;	/* pivot row, set below unless a column is all zero */
 	iet=0;	/* initial error flags, one for triagularization*/
 	ieb=0;	/* one for backsolving */
 

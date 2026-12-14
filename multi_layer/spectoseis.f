@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: spectoseis.f,v 1.5 2005/07/28 22:06:37 becker Exp $
 c
 c
 c	program aniso_transient

@@ -22,7 +22,6 @@
 # weight angle_diff[deg] [lon lat] ($6,...$NF)
 #
 #
-# $Id: cdirdiff.awk,v 1.1 2005/08/02 17:51:11 becker Exp becker $
 #
 BEGIN{
   s=ws=0.0;

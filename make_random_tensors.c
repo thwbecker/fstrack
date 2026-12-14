@@ -2,7 +2,7 @@
 
 int main(int argc, char **argv)
 {
-  COMP_PRECISION depth,pressure,temperature,xp[3],lon,lat,alpha,gamma,beta,sig_dip,x1,x2,x3,x4;
+  COMP_PRECISION depth,pressure,temperature,xp[3],lon,lat,alpha,gamma,beta,x1,x2,x3,x4;
   COMP_PRECISION sav[36],sav_o[36],sav_e[36],sav_tmp[36],sav_r[36],cn[2];
   COMP_PRECISION afactor[4],bfactor[4],ba[2],hf[2],gl[2],ca[2],amod,fmod,cmod,lmod,nmod,kernel[5],scale;
   struct mod *model;
@@ -38,7 +38,6 @@ int main(int argc, char **argv)
 
 
 
-  sig_dip = 10;			/* stanrard deviation for dip axes */
 
   depth = 50;			/* in km */
   

@@ -98,7 +98,10 @@ int main(int argc, char **argv)
   */
   fprintf(stderr,"%s: reading %s for asthenospheric SAV\n",argv[0],argv[1]);
   in = myopen(argv[1],"r",argv[0]);
-  fscanf(in,THREE_FLT_FORMAT,x,(x+1),(x+2));
+  if(fscanf(in,THREE_FLT_FORMAT,x,(x+1),(x+2))!=3){
+    fprintf(stderr,"%s: location read error\n",argv[0]);
+    exit(-1);
+  }
   if(!read_sym_6by6(sav_ast,in)){
     fprintf(stderr,"%s: tensor read error\n",argv[0]);
     exit(-1);
@@ -106,7 +109,11 @@ int main(int argc, char **argv)
   fclose(in);
 
   fprintf(stderr,"%s: reading %s for lithospheric SAV\n",argv[0],argv[2]);
-  in = myopen(argv[2],"r",argv[0]);fscanf(in,THREE_FLT_FORMAT,&tmp,&tmp,&tmp);
+  in = myopen(argv[2],"r",argv[0]);
+  if(fscanf(in,THREE_FLT_FORMAT,&tmp,&tmp,&tmp)!=3){
+    fprintf(stderr,"%s: location read error\n",argv[0]);
+    exit(-1);
+  }
   if(!read_sym_6by6(sav_lith,in)){
     fprintf(stderr,"%s: tensor read error\n",argv[0]);
     exit(-1);
@@ -132,6 +139,10 @@ int main(int argc, char **argv)
 
 
   min_misfit = min_misfit_b0 = 1e20;
+  /* best fit values are assigned below, initialize to avoid warnings */
+  best_la = best_alpha = best_beta = best_la_b0 = best_alpha_b0 = 0.0;
+  best_fazi = best_fazi_b0 = best_dt = best_dt_b0 = 0.0;
+  orig_fazi = orig_dt = 0.0;
   for(ibc=0,beta = 0;beta <= 90.0001; beta += 5,ibc++){ /* dip scan, leave out here */
     for(ilc=0,layer_add = 0;layer_add <= 250.01;layer_add+=5,ilc++){
       /*  */

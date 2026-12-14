@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: aniplanesubs.f,v 1.5 2005/11/28 01:39:23 becker Exp $
 c
 c
 cc ANIPLANESUBS contains subroutines necessary for ANIPLANE

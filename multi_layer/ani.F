@@ -9,7 +9,6 @@ c     depending on the idisp setting, spectral input for spectoseis, full seismo
 c     be computed. 
 c     for input file examples, see the examples/ subdirectory and produce_splitting_layers.awk
 c     
-c     $Id: anicake.F,v 1.1 2010/12/31 19:00:09 becker Exp becker $
 c     
 c     
 c     c Program ANICAKE is modified from ANIPLANE to permit each layer to be
@@ -21,7 +20,7 @@ c
 c     REQUIRES: ANIEIGEN, ANILAYER, ANIFACE, CINVERT, UTILCMAT, UTILCIJKL, GETHEX
 c     
 c     
-c     minor modifications by Thorsten Becker (twb@usc.edu)
+c     minor modifications by Thorsten Becker (thwbecker@post.harvard.edu)
 c     
 c     - if output file is set to stdout, stdout is used to print
 c     the harmonic response

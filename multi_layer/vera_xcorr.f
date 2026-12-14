@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: vera_xcorr.f,v 1.1 2005/11/19 01:12:53 becker Exp becker $
 c
 c
 cc Date: Tue, 4 Jan 2005 10:38:46 -0800

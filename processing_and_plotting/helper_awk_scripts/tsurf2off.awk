@@ -3,7 +3,6 @@
 #
 # Thorsten Becker (thwbecker@post.harvard.edu)
 #
-# $Id: tsurf2off.awk,v 1.5 2003/11/06 18:48:52 becker Exp $
 #
 # use with "gawk --assign omode=n" to switch the
 #

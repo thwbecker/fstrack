@@ -4,7 +4,6 @@
 !
 !  minor changes by TWB
 !
-!  $Id: init.f90,v 1.5 2005/07/25 17:33:01 becker Exp $
 !
 !
 

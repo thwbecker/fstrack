@@ -1,40 +1,92 @@
 #include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include <math.h>
 #include <rpc/rpc.h>
 #include "SHahhead.h"
+
+/* prototypes of the routines in this file */
+int single_layer_anisotropy(double bazi, double vh, double vbackground, double h, double c2[3][3][3][3], double rho, double a1, double a2, double a3, double *n, double *e, double *z, double *radial, double *tangential, double *t, int flag);
+int euler(double phi, double theta, double psi, double s[3][3]);
+int eqn_of_plane(double x1[3], double x2[3], double x3[3], double P[4]);
+int eqn_of_plane2(double n[3], double x1[3], double P[4]);
+double dot(double a[3], double b[3]);
+int cross(double a[3], double b[3], double c[3]);
+int ray_exits_layer(double P[4], double x[3], double t[3], double normal[3], double xi[3], double *s);
+int normal_to_plane(double P[4], double n[3]);
+int rotate3x3x3x3(double c[3][3][3][3], double s[3][3], double c2[3][3][3][3]);
+int cmul(double ar, double ai, double br, double bi, double *cr, double *ci);
+int load3x3x3x3(char *filename, double c[3][3][3][3], double *rho, double v1[3], double v2[3], double v3[3]);
+int isevanescent(double slow[3][2]);
+int slowness(double c[3][3][3][3], double rho, double sx, double sy, double szup[3][2], double szdown[3][2], double polup[3][3][2], double poldown[3][3][2]);
+int orthogonalize(double a[3][2], double b[3][2]);
+void sortroots(double root[6][2], double up[3][2], double down[3][2]);
+int cmproot(double a[2], double b[2]);
+int cmproot_qsort(const void *a, const void *b);
+int findroot(double a[10][2], int na, double x[2], double epsilon, double *final_f);
+int evalpoly(double a[10][2], int na, double x[2], double f[2], double dfdx[2]);
+int monodiv(double a[10][2], int na, double b[2][2], double c[10][2], int *nc);
+int cdiv(double ar, double ai, double br, double bi, double *cr, double *ci);
+int findp(double c[3][3][3][3], double rho, double s[3][2], double pol[3][2]);
+double cdot(double a[3][2], double b[3][2]);
+int ccross(double a[3][2], double b[3][2], double c[3][2]);
+double myrand(void);
+int cnormalize(double a[3][2]);
+void cgauss(double *a, double *vec, int n, int nstore, double test, int *ierror, int itriag);
+int issamecvec(double a[3][2], double b[3][2]);
+int detpoly(double M[3][3][3], double d[7]);
+int sumdetpoly(double M[3][3][3], double d[7], int i, int j, int k, int l, int m, int n, double s);
+int one_axis_tensor(double Vp, double Vs, double B, double C, double E, double rho, double c[3][3][3][3]);
+int lctobc(double lc[6][6], double bc[3][3][3][3]);
+int ABCDEtolc(double A, double B, double C, double D, double E, double lc[6][6]);
+int euler_blerb(void);
+int write3x3x3x3(FILE *f, double bc[3][3][3][3]);
+void get_velocity(double c[3][3][3][3], double rho, double theta, double phi, double *vp, double *vs1, double *vs2);
+void do_MM(double c[3][3][3][3], double t[3], double MM[3][3]);
+int eigen3(double b[6], double eval[3], double evec[3][3]);
+void tangent(double theta, double phi, double t[3]);
+void tangentr(double theta, double phi, double t[3]);
+int viresp(double baz, double theta, double a[2], double b[2]);
+int scatter_fs(double c_below[3][3][3][3], double rho_below, double c_above[3][3][3][3], double rho_above, int dir_in, double slow_in[3][2], double pol_in[3][2], double A_in[2], double slow_out[6][3][2], double pol_out[6][3][2], double A_out[6][2]);
+int scaleeqn3x3(double M[3][3][2], double x[3][2]);
 
 #define DTOR (3.141592654/180.0)
 #define TRUE (1)
 #define FALSE (0)
 #define MAXTRACES (100)
 
-double dot();
-double myrand();
 char *progname;
 
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	FILE *f1, *f2, *f3, *f4, *f5, *f6;
 	XDR in1, in2, out;
 	ahhed head1[MAXTRACES], head2[MAXTRACES];
 	float *data1[MAXTRACES], *data2[MAXTRACES], *data3, *data4;
-	int i, j, n, ii, jj, kk, first, ntraces, nullfile;
-	int tau1, maxn;
-	double theta, phi, ct, st, cp, sp, a[4], b[4];
-	double  E, Emin, taumax, thetamin, phimin;
+	int j, n, ii, jj, kk, first, ntraces, nullfile;
+	int maxn;
+	double a[4], b[4];
+	double  E;
 	double Ea, Eb, R, delta, Rall, Rallmin;
 	double bazi[MAXTRACES], vh[MAXTRACES];
-	int clag[4], rtflag;
+	int clag[4];
 	double min_h, max_h, d_h, min_B, max_B, d_B, min_a1, max_a1, d_a1, min_a2, max_a2, d_a2;
 	double c[3][3][3][3], c2[3][3][3][3], rot[3][3], Vs;
 	char north[256], east[256];
 	double ncoeff[2], ecoeff[2], zcoeff[2], radialcoeff[2], tangentialcoeff[2], time[2];
 	double hmin, Bmin, a1min, a2min, vbackground, a1, a2, a3, B, h, rho;
 	double v1, v2, v3;
-	double ta[2], tb[2];
 	int flag;
 
 	progname=argv[0];
+	/* initialized here only to avoid compiler warnings, the scan below assigns them */
+	Rallmin = 0.0;
+	Bmin = 0.0;
+	a1min = 0.0;
+	a2min = 0.0;
+	delta = 0.0;
+	hmin = 0.0;
+	maxn = 0;
 
 	if( argc != 18 ) {
 		fprintf(stderr,"usage: %s min_h max_h d_h min_B max_B d_B min_a1 max_a1 d_a1 min_a2 max_a2 d_a2 filelist.txt output.ah error_surface.txt tensor.txt flag > results.txt\n",argv[0]);
@@ -219,8 +271,8 @@ main(int argc, char *argv[])
 		xdrstdio_create(&in1,  f4,  XDR_DECODE);
 		xdrstdio_create(&in2,  f5,  XDR_DECODE);
 
-		if( xdr_getrecord2(&(head1[j]),&(data1[j]), &in1) != 0 ) {
-			fprintf(stderr,"error: %s: cant read north ah_file\n", argv[0], north );
+		if( xdr_getrecord2(&(head1[j]),(char **)&(data1[j]), &in1) != 0 ) {
+			fprintf(stderr,"error: %s: cant read north ah_file <%s>\n", argv[0], north );
 			exit(-1);
 			}
 
@@ -232,8 +284,8 @@ main(int argc, char *argv[])
 			maxn=head1[j].record.ndata;
 			}
 
-		if( xdr_getrecord2(&(head2[j]),&(data2[j]), &in2) != 0 ) {
-			fprintf(stderr,"error: %s: cant read ah_file_2\n", argv[0], east );
+		if( xdr_getrecord2(&(head2[j]),(char **)&(data2[j]), &in2) != 0 ) {
+			fprintf(stderr,"error: %s: cant read ah_file_2 <%s>\n", argv[0], east );
 			exit(-1);
 			}
 
@@ -403,13 +455,13 @@ main(int argc, char *argv[])
 				}
 			}
 
-		maxamp(&head1,data3);
-        	if( xdr_putrecord(&head1,data3,&out) != 0) {
+		maxamp(head1,(char *)data3);
+        	if( xdr_putrecord(head1,(char *)data3,&out) != 0) {
         		fprintf(stderr,"Error writing record %d %s\n",j,progname);
                		exit(-1);
                		}
-		maxamp(&head1,data4);
-       		if( xdr_putrecord(&head1,data4,&out) != 0) {
+		maxamp(head1,(char *)data4);
+       		if( xdr_putrecord(head1,(char *)data4,&out) != 0) {
                		fprintf(stderr,"Error writing record %d %s\n",j,progname);
                		exit(-1);
                		}
@@ -574,9 +626,7 @@ int single_layer_anisotropy( double bazi, double vh, double vbackground, double 
 /*          thru theta about new 1-axis  */
 /*	    thru psi about new 3-axis    */
 
-euler( phi, theta, psi, s )
-double phi, theta, psi;
-double s[3][3];
+int euler(double phi, double theta, double psi, double s[3][3])
 {
 	s[0][0] = cos(psi)*cos(phi) - sin(psi)*cos(theta)*sin(phi);
 	s[0][1] = cos(psi)*sin(phi) + sin(psi)*cos(theta)*cos(phi);
@@ -593,9 +643,7 @@ double s[3][3];
 	return(1);
 	}
 
-int eqn_of_plane( x1, x2, x3, P )
-double x1[3], x2[3], x3[3];
-double P[4];
+int eqn_of_plane(double x1[3], double x2[3], double x3[3], double P[4])
 {
 	double x2mx1[3], x3mx1[3], v[3];
 	int i;
@@ -616,12 +664,10 @@ double P[4];
 	return(1);
 	}
 
-int eqn_of_plane2( n, x1, P )
-double n[3], x1[3];
-double P[4];
+int eqn_of_plane2(double n[3], double x1[3], double P[4])
 {
 	/* n = grad(Ax + By + Cz + D) = [A, B, C]  */
-	/* then D = -(Ax1 + By1 + Cz1)
+	/* then D = -(Ax1 + By1 + Cz1) */
 	/* see Rektorys Survey of Applicable Mathematics p 240 */
 
 	P[0] = n[0];
@@ -633,15 +679,13 @@ double P[4];
 
 
 /* dot product between vectors a and b */
-double dot( a, b )
-double a[3], b[3];
+double dot(double a[3], double b[3])
 {
 	return( a[0]*b[0] + a[1]*b[1] + a[2]*b[2] );
 	}
 
 /* cross product c = a (cross) b */
-cross( a, b, c )
-double a[3], b[3], c[3];
+int cross(double a[3], double b[3], double c[3])
 {
 	c[0] = a[1]*b[2] - b[1]*a[2];
 	c[1] = a[2]*b[0] - b[2]*a[0];
@@ -656,9 +700,7 @@ double a[3], b[3], c[3];
    The normal of the plane is also calculated. Returns 1 on
    success, 0 on error. */
 
-int ray_exits_layer( P, x, t, normal, xi, s )
-double P[4], x[3], t[3];
-double normal[3], xi[3], *s;
+int ray_exits_layer(double P[4], double x[3], double t[3], double normal[3], double xi[3], double *s)
 {
 	int i;
 	double a, xc[3];
@@ -684,8 +726,7 @@ double normal[3], xi[3], *s;
 	}
 
 /* normal to plane */
-normal_to_plane( P, n )
-double P[4], n[3];
+int normal_to_plane(double P[4], double n[3])
 {
 	double a;
 
@@ -696,10 +737,7 @@ double P[4], n[3];
 	return(1);
 	}
 
-int rotate3x3x3x3(c,s,c2)
-double c[3][3][3][3];
-double s[3][3];
-double c2[3][3][3][3];
+int rotate3x3x3x3(double c[3][3][3][3], double s[3][3], double c2[3][3][3][3])
 {
 	int i, j, k, l;
 	int p, q, r, t;
@@ -715,9 +753,7 @@ double c2[3][3][3][3];
 
 
 /* complex multiplication: c = a*b */
-int cmul( ar, ai, br, bi, cr, ci )
-double ar, ai, br, bi;
-double *cr, *ci;
+int cmul(double ar, double ai, double br, double bi, double *cr, double *ci)
 {
 	*cr = ar*br - ai*bi;
 	*ci = ar*bi + ai*br;
@@ -732,11 +768,7 @@ double *cr, *ci;
 /* v3: (vP, VS-fast, Vs-slow) along 1-axis */
 /* returns 1 on success, 0 on error        */
 
-int load3x3x3x3(filename, c, rho, v1, v2, v3)
-char *filename;
-double c[3][3][3][3];
-double v1[3], v2[3], v3[3];
-double *rho;
+int load3x3x3x3(char *filename, double c[3][3][3][3], double *rho, double v1[3], double v2[3], double v3[3])
 {
 	FILE *f;
 	int i, j, k, l, n;
@@ -763,11 +795,10 @@ double *rho;
 	return(1);
 	}
 
-int isevanescent( slow )
-double slow[3][2];
+int isevanescent(double slow[3][2])
 {
 	int i;
-	double s, cdot();
+	double s;
 
 	/* a wave is evanescent if its slowness has a significant imaginary part */
 	s = 1.0e-4 * sqrt(cdot(slow,slow));
@@ -784,9 +815,7 @@ slowness (sx, sy) (in s/m). An upgoing propagating wave has real(sz)>0
 and an upgoint (=decaying upward) evanscent wave has imag(sz)>0.
 Returns 1 on success, 0 on failure (e.g no convergence to solution) */
 
-int slowness( c, rho, sx, sy, szup, szdown, polup, poldown )
-double c[3][3][3][3], rho, sx, sy;
-double szup[3][2], szdown[3][2], polup[3][3][2], poldown[3][3][2];
+int slowness(double c[3][3][3][3], double rho, double sx, double sy, double szup[3][2], double szdown[3][2], double polup[3][3][2], double poldown[3][3][2])
 {
 	int i, j, p, q, k, n;
 	int status[6];
@@ -800,7 +829,7 @@ double szup[3][2], szdown[3][2], polup[3][3][2], poldown[3][3][2];
 	double norm, scale, final_f[6];
 	double root[6][2];
 	double cslow[3][2];
-	double size, dotprod;
+	double size;
 	double disk;
 	srandom(12475209);
 
@@ -978,8 +1007,7 @@ double szup[3][2], szdown[3][2], polup[3][3][2], poldown[3][3][2];
 
 /*orthogonalize two complex vectors that define a plane so */
 /* that they have Sv and Sh directionality                 */
-int orthogonalize( a , b )
-double a[3][2], b[3][2];
+int orthogonalize(double a[3][2], double b[3][2])
 {
 	int i, j;
 	double t, max, xr, xi, yr, yi, c[3][2], d[3][2];
@@ -990,6 +1018,8 @@ double a[3][2], b[3][2];
 	/* divide thru by largest element. a constant phase complex */
 	/* vector is thus made real                                 */
 	max=(-1.0); j=0;
+	yr=0.0;	/* set in the loop below */
+	yi=0.0;
 	for( i=0; i<3; i++ ) {
 		t = c[i][0]*c[i][0]+c[i][1]*c[i][1];
 		if( max<t ) {
@@ -1023,8 +1053,7 @@ double a[3][2], b[3][2];
 	}
 
 
-sortroots( root, up, down )
-double root[6][2], up[3][2], down[3][2];
+void sortroots(double root[6][2], double up[3][2], double down[3][2])
 {
 	/* notes:
 		A. upgoing is paired with exponentially decaying upward
@@ -1033,7 +1062,7 @@ double root[6][2], up[3][2], down[3][2];
 		B. modes ordered (0, 1, 2) = (S-slow, S-fast, P)
 		*/
 
-	int i, nup, ndown, cmproot();
+	int i, nup, ndown;
 
 	/* sort roots into supgoing modes and downgoing modes */
 	nup=0; ndown=0;
@@ -1065,12 +1094,11 @@ double root[6][2], up[3][2], down[3][2];
 		}
 
 	/* sort slownesses within each directional set */
-	qsort( up, 3, 2*sizeof(double), cmproot );
-	qsort( down, 3, 2*sizeof(double), cmproot );
+	qsort( up, 3, 2*sizeof(double), cmproot_qsort );
+	qsort( down, 3, 2*sizeof(double), cmproot_qsort );
 	}
 
-int cmproot( a, b )
-double a[2], b[2];
+int cmproot(double a[2], double b[2])
 {
 	/* compares phase velocities, ranking the slower ones
 	   below the faster ones */
@@ -1092,14 +1120,18 @@ double a[2], b[2];
 	else return(-1);
 	}
 
+/* wrapper with the argument types qsort expects */
+int cmproot_qsort(const void *a, const void *b)
+{
+	return(cmproot((double *)a,(double *)b));
+	}
+
 
 /*finds a root, x, of a polynomial equation with complex coefficients
 	f(x) = a0 + a1 x + a2 x*x ... = 0
   by Newton's method. x must contain a starting guess
   iterations stop when |f|<=epsilon */
-findroot( a, na, x, epsilon, final_f)
-double a[10][2], x[2], epsilon, *final_f;
-int na;
+int findroot(double a[10][2], int na, double x[2], double epsilon, double *final_f)
 {
 	int i;
 	double t, dx[2], f[2], dfdx[2];
@@ -1117,16 +1149,15 @@ int na;
 	}
 
 /* evaluate polynomial with complex coefficients and calculate its derivative */
-evalpoly( a, na, x, f, dfdx )
-double a[10][2], x[2], f[2], dfdx[2];
-int na;
+int evalpoly(double a[10][2], int na, double x[2], double f[2], double dfdx[2])
 {
 	int i;
-	double t[2], v[2];
 	double h1[7][2], h2[7][2], h3[7][2], h4[7][2], h5[7][2];
 
 
 	/* Horner's Scheme, see Rektorys p 60 */
+	h1[0][0]=0.0;	/* overwritten below for na >= 0 */
+	h1[0][1]=0.0;
 	for( i=0; i<=na; i++ ) {
 		h1[na-i][0]=a[i][0];
 		h1[na-i][1]=a[i][1];
@@ -1160,9 +1191,7 @@ int na;
    input: complex polynomial a (of order na)
           complex monomial b
    returned: complex polynomial c=a/b (of order nc) */
-monodiv( a, na, b, c, nc )
-double a[10][2], b[2][2], c[10][2];
-int na, *nc;
+int monodiv(double a[10][2], int na, double b[2][2], double c[10][2], int *nc)
 {
 	int i;
 	double t[2];
@@ -1181,9 +1210,7 @@ int na, *nc;
 	}
 
 /* complex division: c = a/b */
-int cdiv( ar, ai, br, bi, cr, ci )
-double ar, ai, br, bi;
-double *cr, *ci;
+int cdiv(double ar, double ai, double br, double bi, double *cr, double *ci)
 {
 	double t;
 	t = br*br + bi*bi;
@@ -1192,13 +1219,11 @@ double *cr, *ci;
 	return(1);
 	}
 
-int findp( c, rho, s, pol )
-double c[3][3][3][3], rho, s[3][2], pol[3][2];
+int findp(double c[3][3][3][3], double rho, double s[3][2], double pol[3][2])
 {
 	int i, j, p, q, itriag, ierror, tries;
-	int k;
-	double a, br, bi, sum;
-	double M[3][3][2], Mc[3][3][2], T[3][3][2];
+	double a, sum;
+	double M[3][3][2], Mc[3][3][2];
 	double t[2], newpol[3][2];
 
 	/* use the 'inverse power method' to find the polarizations. It
@@ -1252,7 +1277,7 @@ double c[3][3][3][3], rho, s[3][2], pol[3][2];
 				newpol[i][0]=pol[i][0];
 				newpol[i][1]=pol[i][1];
 				}
-			cgauss(M, newpol, 3, 3, 0.0, &ierror, itriag );
+			cgauss((double *)M, (double *)newpol, 3, 3, 0.0, &ierror, itriag );
 			itriag=0;
 			ierror=0;
 
@@ -1306,8 +1331,7 @@ double c[3][3][3][3], rho, s[3][2], pol[3][2];
 	}
 
 /* complex dot product */
-double cdot( a, b )
-double a[3][2], b[3][2];
+double cdot(double a[3][2], double b[3][2])
 {
 	int k;
 	double dot;
@@ -1321,8 +1345,7 @@ double a[3][2], b[3][2];
 	}
 
 /* comples cross product c = a (cross) b*/
-int ccross( a, b, c )
-double a[3][2], b[3][2], c[3][2];
+int ccross(double a[3][2], double b[3][2], double c[3][2])
 {
 	double xr, xi, yr, yi;
 	cmul( a[1][0],a[1][1], b[2][0],b[2][1], &xr,&xi);
@@ -1340,7 +1363,7 @@ double a[3][2], b[3][2], c[3][2];
 	return(1);
 	}
 
-double myrand()
+double myrand(void)
 {
 	double x;
 	x=( ((double)(random())) / ((double)2147483647) );
@@ -1348,8 +1371,7 @@ double myrand()
 	}
 
 /* normalize complex vector to unit length */
-int cnormalize( a )
-double a[3][2];
+int cnormalize(double a[3][2])
 {
 	int i, j;
 	double t;
@@ -1360,9 +1382,7 @@ double a[3][2];
 
 #define MAX_TABLE_COLS (100)
 
-cgauss(a,vec,n,nstore,test,ierror,itriag)
-double *a, *vec, test;
-int n, nstore, *ierror, itriag;
+void cgauss(double *a, double *vec, int n, int nstore, double test, int *ierror, int itriag)
 {
  
 /* subroutine cgauss, by William Menke, 9-23-97 */
@@ -1383,6 +1403,7 @@ int n, nstore, *ierror, itriag;
 	int line[MAX_TABLE_COLS], iet, ieb, i, j, k, l, j2;
 	double big, testa, br, bi, sumr, sumi, *offset, rp, ip, len;
 	
+	i=0;	/* pivot row, set below unless a column is all zero */
 
 	iet=0;	/* initial error flags, one for triagularization*/
 	ieb=0;	/* one for backsolving */
@@ -1537,8 +1558,7 @@ int n, nstore, *ierror, itriag;
 
 
 /* are complex vector a and b the same ? */
-int issamecvec( a, b )
-double a[3][2], b[3][2];
+int issamecvec(double a[3][2], double b[3][2])
 {
 	int i, j;
 	double t1, t2;
@@ -1555,8 +1575,7 @@ double a[3][2], b[3][2];
 
 /* determinant of 3x3 matrix, each element of which is a quadratic
 polynomial with real coefficients*/
-int detpoly( M, d )
-double M[3][3][3], d[7];
+int detpoly(double M[3][3][3], double d[7])
 {
 	int k;
 
@@ -1572,10 +1591,7 @@ double M[3][3][3], d[7];
 	}
 
 /* adds one term, a 6-th order polynomial, to determinant */
-sumdetpoly( M, d, i,j, k,l, m,n, s )
-double M[3][3][3], d[7];
-int i,j, k,l, m,n;
-double s;
+int sumdetpoly(double M[3][3][3], double d[7], int i, int j, int k, int l, int m, int n, double s)
 {
 	int p, q, r;
 	for(p=0; p<=2; p++) for(q=0; q<=2; q++ ) for( r=0; r<=2; r++ ) {
@@ -1600,9 +1616,7 @@ int one_axis_tensor(double Vp, double Vs, double B, double C, double E, double r
 	}
 
 /* 6x6 to 3x3x3x3 tensor transformation */
-int lctobc( lc, bc )
-double lc[6][6];
-double bc[3][3][3][3];
+int lctobc(double lc[6][6], double bc[3][3][3][3])
 {
         int i, j, m, n, p, q;
 
@@ -1620,8 +1634,7 @@ double bc[3][3][3][3];
         }
 
 /* Anisotropy with one axis of symmetry, from Vadim's write-up */
-int ABCDEtolc( A, B, C, D, E, lc )
-double A, B, C, D, E, lc[6][6];
+int ABCDEtolc(double A, double B, double C, double D, double E, double lc[6][6])
 {
         int i, j;
 
@@ -1638,7 +1651,7 @@ double A, B, C, D, E, lc[6][6];
         return(1);
         }
 
-int euler_blerb() {
+int euler_blerb(void) {
 fprintf(stderr,"euler angles, a1, a2, a3 in degrees (see Corbin & Stehle, 1960):\n");
 fprintf(stderr,"	CCW rotation thru a1 about 3-axis\n");
 fprintf(stderr,"	             thru a2 about new 1-axis\n");
@@ -1649,9 +1662,7 @@ fprintf(stderr,"		 coordinate system by -30 deg.\n");
 return(1);
 }
 
-int write3x3x3x3(f,bc)
-FILE *f;
-double bc[3][3][3][3];
+int write3x3x3x3(FILE *f, double bc[3][3][3][3])
 {
         int m, n, p, q;
 
@@ -1666,16 +1677,12 @@ double bc[3][3][3][3];
           propagation directions (theta, phi) in degrees
    output: quasi-P, 2 quasi-S phase velocities            */
 
-get_velocity( c, rho, theta, phi, vp, vs1, vs2 )
-double c[3][3][3][3], rho;
-double theta, phi;
-double *vp, *vs1, *vs2;
+void get_velocity(double c[3][3][3][3], double rho, double theta, double phi, double *vp, double *vs1, double *vs2)
 {
 	double st[3];
 	double MM[3][3];
 	double b[6];
 	double lambda[3], vec[3][3];
-	double pp;
 
 	/* make a unit vector pointing in (theta, phi) direction */
 	tangent( theta, phi, st );
@@ -1694,8 +1701,7 @@ double *vp, *vs1, *vs2;
 
 	}
 
-do_MM( c, t, MM )
-double c[3][3][3][3], t[3], MM[3][3];
+void do_MM(double c[3][3][3][3], double t[3], double MM[3][3])
 {
 	int i, j, p, q;
 
@@ -1872,16 +1878,14 @@ c
         return(1);
         }
 
-int tangent( theta, phi, t )
-double theta, phi, t[3];
+void tangent(double theta, double phi, double t[3])
 {
         t[0] = sin( DTOR * theta ) * cos( DTOR * phi );
         t[1] = sin( DTOR * theta ) * sin( DTOR * phi );
         t[2] = cos( DTOR * theta );
         }
 
-int tangentr( theta, phi, t )
-double theta, phi, t[3];
+void tangentr(double theta, double phi, double t[3])
 {
         t[0] = sin( theta ) * cos( phi );
         t[1] = sin( theta ) * sin( phi );
@@ -1932,13 +1936,7 @@ values for the scattered waves are arranged as:
 
 returns 1 on success, 0 on failure */
 /* like scatterss, but treats the medium with rho=0.0 as vacuum */
-scatter_fs( c_below, rho_below, c_above, rho_above, dir_in, slow_in, pol_in, A_in,
-	  slow_out, pol_out, A_out)
-double c_below[3][3][3][3], c_above[3][3][3][3];
-double rho_below, rho_above;
-int dir_in;
-double slow_in[3][2], pol_in[3][2], A_in[2];
-double slow_out[6][3][2], pol_out[6][3][2], A_out[6][2];
+int scatter_fs(double c_below[3][3][3][3], double rho_below, double c_above[3][3][3][3], double rho_above, int dir_in, double slow_in[3][2], double pol_in[3][2], double A_in[2], double slow_out[6][3][2], double pol_out[6][3][2], double A_out[6][2])
 {
 	int i, j, k, wave, p, q, ierror;
 	double normal[3];
@@ -2094,7 +2092,7 @@ double slow_out[6][3][2], pol_out[6][3][2], A_out[6][2];
 
 	/* solve 3x3 system by Gauss-Jordan reduction*/
 	scaleeqn3x3(M,x);
-	cgauss(M, x, 3, 3, 1.0e-6, &ierror, 1 );
+	cgauss((double *)M, (double *)x, 3, 3, 1.0e-6, &ierror, 1 );
 	if( ierror != 0 ) {
 		fprintf(stderr,"cgauss fails in fs_scatter\n");
 		return(0);
@@ -2118,8 +2116,7 @@ double slow_out[6][3][2], pol_out[6][3][2], A_out[6][2];
 
 
 /*scales 3x3 linear system of eqns so that all rows have equal weight*/
-scaleeqn3x3(M,x)
-double M[3][3][2], x[3][2];
+int scaleeqn3x3(double M[3][3][2], double x[3][2])
 {
 	int i, j;
 	double f, s;

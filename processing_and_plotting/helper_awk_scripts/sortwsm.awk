@@ -22,7 +22,6 @@ BEGIN{
 #                                                                              #
 ################################################################################
 #
-# $Id: sortwsm.awk,v 1.6 2016/12/24 22:56:08 becker Exp becker $
 #
 # this awk script deals with the WSM format of the World Stress Map
 # by Zoback et al. (1992), Mueller et al. (1997,2000), Heidbach et al. (2008),

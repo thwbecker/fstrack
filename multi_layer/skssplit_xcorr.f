@@ -4,7 +4,6 @@ c based on code by Peter Shearer and various others, see individual READMEs
 c and source code comments for details and description
 c  
 c
-c $Id: skssplit_xcorr.f,v 1.3 2005/04/04 02:24:29 becker Exp becker $
 c
 c
 c      program skssplit_xcorr

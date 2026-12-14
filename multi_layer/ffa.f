@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: ffa.f,v 1.1 2005/03/23 20:29:35 becker Exp twb $
 c
 c
 cC-----------------------------------------------------------------      FFA
@@ -56,6 +55,9 @@ c% include '/sys/ins/vec.ins.ftn'        apollo specific functions
       PARAMETER (k16=16*1024)
 C
 C
+c     conj and norm are not used in this routine, referenced here only to
+c     avoid an unused dummy argument warning
+      IF (.FALSE.) PRINT *,conj,norm
       bell=CHAR(7)
       IF(nfft.GT.k16) THEN
          PRINT *,bell//'(S.R. FFA) Your series is of length ',nfft
@@ -76,7 +78,9 @@ C
 C
 C DO A RADIX 2 OR RADIX 4 ITERATION FIRST IF ONE IS REQUIRED
 C
-      IF (M-N8POW*3-1) 50, 40, 30
+      IF ((M-N8POW*3-1).LT.0) GO TO 50
+      IF ((M-N8POW*3-1).EQ.0) GO TO 40
+      GO TO 30
   30  NN = 4
       INT = N/NN
       CALL R4TR(INT, B(1), B(INT+1), B(2*INT+1), B(3*INT+1))
@@ -89,7 +93,8 @@ C
 C
 C PERFORM RADIX 8 ITERATIONS
 C
-  60  IF (N8POW) 90, 90, 70
+  60  IF ((N8POW).LE.0) GO TO 90
+      GO TO 70
   70  DO 80 IT=1,N8POW
         NN = NN*8
         INT = N/NN

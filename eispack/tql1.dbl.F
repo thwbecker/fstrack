@@ -45,10 +45,14 @@ c
 c     ------------------------------------------------------------------
 c
       ierr = 0
+c     initialized only to avoid compiler warnings, all are set before use
+      c3 = 0.0
+      s2 = 0.0
       if (n .eq. 1) go to 1001
 c
-      do 100 i = 2, n
-  100 e(i-1) = e(i)
+      DO i = 2, n
+      e(i-1) = e(i)
+      END DO
 c
       f = 0.0d0
       tst1 = 0.0d0
@@ -81,8 +85,9 @@ c     .......... form shift ..........
          h = g - d(l)
          if (l2 .gt. n) go to 145
 c
-         do 140 i = l2, n
-  140    d(i) = d(i) - h
+         DO i = l2, n
+         d(i) = d(i) - h
+         END DO
 c
   145    f = f + h
 c     .......... ql transformation ..........

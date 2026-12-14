@@ -5,7 +5,6 @@
 !       
 !       minor modifications by Thorsten Becker
 !       
-!       $Id: spectoseis.f90,v 1.3 2010/03/04 21:51:31 becker Exp becker $
 !       
 !       
 !	program aniso_transient
@@ -36,7 +35,6 @@
 !
 ! this file has the main routines
 !
-! $Id: spectoseis.f90,v 1.3 2010/03/04 21:51:31 becker Exp becker $
 !
 
 subroutine spec_read_file(specfile,qp,qsv,qsh,qpi,qsvi,qshi,&

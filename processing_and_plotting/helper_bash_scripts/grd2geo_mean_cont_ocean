@@ -8,7 +8,6 @@
 # if rms flag is set, will compute RMS instead
 # if interior is set, will compute the average also for intermediate age 
 #
-# $Id: grd2geo_mean_cont_ocean,v 1.2 2011/08/23 15:11:22 twb Exp becker $
 #
 pname=`basename $0`
 #

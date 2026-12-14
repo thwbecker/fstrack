@@ -1,12 +1,12 @@
 #include "fstrack.h"
 #include "precision.h"
 #include "misc.h"
+#include <stdarg.h>
 //#include <malloc.h>
 /*
   
   miscellaneous routines
 
-  $Id: misc.c,v 1.42 2010/12/31 18:59:17 becker Exp $
 
 */
 
@@ -377,4 +377,37 @@ COMP_PRECISION restrict_ani_factor(int restrict_ani, COMP_PRECISION depth)
     break;
   }
   return 1.0;
+}
+/*
+
+  write a formatted string into buf of size size, like snprintf, but
+  exit with an error message if the output had to be truncated
+  (replaces sprintf into fixed length filename buffers)
+
+*/
+void fs_snprintf(char *buf, size_t size, const char *format, ...)
+{
+  va_list ap;
+  int n;
+  va_start(ap,format);
+  n = vsnprintf(buf,size,format,ap);
+  va_end(ap);
+  if((n < 0)||((size_t)n >= size)){
+    fprintf(stderr,"fs_snprintf: string \"%s...\" too long for buffer of size %i, exiting\n",
+	    buf,(int)size);
+    exit(-1);
+  }
+}
+/*
+
+  read n items of size size from in into ptr, exit with an error
+  message on a short read
+
+*/
+void fread_check(void *ptr, size_t size, size_t n, FILE *in, char *caller)
+{
+  if(fread(ptr,size,n,in) != n){
+    fprintf(stderr,"%s: binary read error, exiting\n",caller);
+    exit(-1);
+  }
 }

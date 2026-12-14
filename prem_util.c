@@ -3,9 +3,8 @@
 
 routines to deal with PREM earth model by Dziewonki & Anderson (1981)
 
-$Id: prem_util.c,v 1.1 2006/06/15 20:23:06 becker Exp $
 
-twb@usc.edu
+thwbecker@post.harvard.edu
 
 
 

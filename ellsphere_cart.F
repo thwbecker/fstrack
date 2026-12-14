@@ -1,5 +1,4 @@
 c
-c $Id: ellsphere_cart.F,v 1.3 2011/04/12 06:19:09 becker Exp $
 c
 c     CARTESIAN version of ellsphere
 c
@@ -153,6 +152,9 @@ c     debugging
       save init
       data init/0/
 
+c     vhdivmax is not used in this routine, referenced here only to
+c     avoid an unused dummy argument warning
+      if (.false.) print *,vhdivmax(1)
       if(init.eq.0)then
 c
 c     initialize helper variables

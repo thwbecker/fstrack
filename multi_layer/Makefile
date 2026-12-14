@@ -5,7 +5,6 @@
 #
 # modification by TWB
 #
-# $Id: Makefile,v 1.4 2005/10/19 23:22:28 becker Exp becker $
 #
 # set architecture flag
 ARCH=$(shell uname -m | awk '{print(tolower($$1))}')

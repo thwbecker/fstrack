@@ -6,7 +6,6 @@
 !
 ! minor modification by TWB 
 !
-! $Id: vera_util.f90,v 1.8 2010/12/31 18:59:54 becker Exp twb $
 !
 !
 ! main routines: vera_slowness and vera__split_from_tensor
@@ -44,10 +43,10 @@ subroutine vera_layer_split_from_tensor_ftrn(cijkl,incidence,azimuth,&
   ! parameters
   parameter (pif = 57.2957795130823d0) ! 180/pi
   !
-  !	    build unit vector of incident slowness
-  !	    length q = 1; sin inc = horizontal projection of q
-  !	    minus signs since we are looking at incoming waves from center
-  !	    of unit sphere
+  !         build unit vector of incident slowness
+  !         length q = 1; sin inc = horizontal projection of q
+  !         minus signs since we are looking at incoming waves from center
+  !         of unit sphere
   !
   
   rinc =  incidence/pif           ! convert to radians
@@ -59,20 +58,20 @@ subroutine vera_layer_split_from_tensor_ftrn(cijkl,incidence,azimuth,&
   ! the following components are for the negative
   ! incidence vector
   !
-  !	    z component
+  !         z component
   qinc(3) = - cos_inc
-  !	    x component (i.e. South) for azimuth azi is -cos(azi)
+  !         x component (i.e. South) for azimuth azi is -cos(azi)
   qinc(1) =   qh * cos(razi)
-  !	    y component (i.e. East) is sin(azi)
+  !         y component (i.e. East) is sin(azi)
   qinc(2) = - qh * sin(razi)
-  !	    solve for phase, group velocities, polarizations
-  !	    results are sorted as (component 1-3, phase qP, qSV, qSH)
+  !         solve for phase, group velocities, polarizations
+  !         results are sorted as (component 1-3, phase qP, qSV, qSH)
 
 
   call vera_slowness(cijkl,qinc,slowmag,slowvec,polvec,&
        groupmag,groupvec)
   !
-  !	    find fast S wave (qSV or qSH)
+  !         find fast S wave (qSV or qSH)
   !
   if(slowmag(2) < slowmag(3)) then
      fastcomp = 2
@@ -82,7 +81,7 @@ subroutine vera_layer_split_from_tensor_ftrn(cijkl,incidence,azimuth,&
      slowcomp = 2
   end if
   
-  !	    save x and y direction of fast S polarization
+  !         save x and y direction of fast S polarization
   sfastlen = sqrt(polvec(1,fastcomp)**2+polvec(2,fastcomp)**2)
   if(abs(sfastlen).lt.1e-8)then
      print *,'vera_layer_split_from_tensor: error'
@@ -96,12 +95,12 @@ subroutine vera_layer_split_from_tensor_ftrn(cijkl,incidence,azimuth,&
   sfaste =  polvec(2,fastcomp)/sfastlen
   sfastn = -polvec(1,fastcomp)/sfastlen
   
-  !	    fast and slow S phase velocities
+  !         fast and slow S phase velocities
   !
   vsphase(1) = 1.0d0/slowmag(fastcomp) !fast
   vsphase(2) = 1.0d0/slowmag(slowcomp) !slow
   
-  !	    calculate delay time in layer
+  !         calculate delay time in layer
   if(cos_inc.eq.0)then
      print *,'vera_layer_split_from_tensor: error'
      print *,'incidence: ',incidence
@@ -110,7 +109,7 @@ subroutine vera_layer_split_from_tensor_ftrn(cijkl,incidence,azimuth,&
   dt = laythick / cos_inc * (1.d0/vsphase(2) - 1.0d0/vsphase(1))
   
   !         fast azimuth, in deg
-  faz = pif * atan2(sfaste,sfastn)	    
+  faz = pif * atan2(sfaste,sfastn)
   if(faz.lt.0)then 
      faz = faz + 360.d0
   endif
@@ -121,8 +120,8 @@ subroutine vera_layer_split_from_tensor_ftrn(cijkl,incidence,azimuth,&
 end subroutine vera_layer_split_from_tensor_ftrn
 
 !
-!	    solve for phase, group velocities, polarizations
-!	    results are sorted as (component 1-3, phase qP, qSV, qSH)
+!           solve for phase, group velocities, polarizations
+!           results are sorted as (component 1-3, phase qP, qSV, qSH)
 ! input: c(3,3,3,3) stiffness / density tensor
 !        qhat(3) incident slowness vector
 ! 
@@ -178,6 +177,7 @@ subroutine vera_slowness(c,qhat,qmag,q,a,umag,u)
 
   ! Now sort by polarization
   ! qP is largest eigenvalue (smallest slowness)
+  index = (/ 1, 2, 3 /)  ! always reassigned below unless all eigenvalues are <= 0
   emax=0.d0
   do i=1,3
      if (h(i,i).gt.emax) then
@@ -281,7 +281,7 @@ subroutine vera_print_splitting_ftrn(inc,az,sfastx,sfasty,faz,dt,filep)
   implicit none
   double precision :: inc,az,faz,dt,sfastx,sfasty
   integer :: filep
-  !	    write inc, az, sfastx, sfasty, dt(layer) to file 
+  !         write inc, az, sfastx, sfasty, dt(layer) to file
   write(filep,('(f5.1,1x,f5.1,1x,f10.7,1x,f10.7,1x,f8.3,1x,f8.5)')) &
        inc,az,sfastx,sfasty,faz,dt
 end subroutine vera_print_splitting_ftrn
@@ -320,7 +320,6 @@ end subroutine vera_fill_and_normalize_c2
 subroutine vera_c2c4(c,cc)   
   implicit none
   double precision ::  c(6,6),cc(3,3,3,3)
-  INTEGER :: i,j,k,l 
   
   cc = 0.d0
 

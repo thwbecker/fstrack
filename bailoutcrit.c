@@ -16,7 +16,6 @@
 
   if strain is calculated, will return the local max FSE strain
 
-  $Id: bailoutcrit.c,v 1.16 2010/12/31 18:59:17 becker Exp $
 
 */
 my_boolean bailout_crit_fulfilled(struct stt *local_state, int mode, 

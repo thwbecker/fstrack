@@ -2,7 +2,6 @@
   
 simple output routines that do not require other subroutines
 
-$Id: output_simple.c,v 1.1 2010/12/31 18:59:17 becker Exp $
   
 */
 

@@ -12,7 +12,6 @@ driver routines for Kaminski's DREX code
 
 Thorsten Becker (thwbecker@post.harvard.edu)
 
-$Id: drex_driver.c,v 1.16 2011/04/12 06:18:44 becker Exp becker $
 
 
 */

@@ -1,6 +1,5 @@
 //
 // header files with constants for fstrack
-// $Id: corner.h,v 1.5 2010/12/31 18:59:17 becker Exp $
 //
 //#define FSTRACK_DEBUG
 //

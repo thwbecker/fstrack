@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: cinvert.f,v 1.1 2005/03/23 20:29:35 becker Exp $
 c
 c
 c*DECK CGECO
@@ -127,7 +126,7 @@ C
          IF (CABS1(EK-Z(K)) .LE. CABS1(A(K,K))) GO TO 30
             S = CABS1(A(K,K))/CABS1(EK-Z(K))
             CALL CSSCAL(N,S,Z,1)
-            EK = CMPLX(S,0.0D0)*EK
+            EK = DCMPLX(S,0.0D0)*EK
    30    CONTINUE
          WK = EK - Z(K)
          WKM = -EK - Z(K)

@@ -1,5 +1,4 @@
 #
-# $Id: georms.awk,v 1.1 2005/04/22 00:59:50 becker Exp becker $
 #
 # reduce data by the area weighted mean, and compute the weighted rms
 #

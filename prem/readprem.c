@@ -11,7 +11,6 @@
   file specified with -DPREM_MODEL_FILE
   
   
-  $Id: readprem.c,v 1.9 2004/03/02 19:56:22 becker Exp becker $
 
 */
 

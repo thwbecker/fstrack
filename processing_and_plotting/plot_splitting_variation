@@ -2,7 +2,6 @@
 #
 # plot predicted splitting from predict_splitting outputs
 #
-# $Id$
 #
 model=${1-pmDsmean_nt}		# model name
 type=${2-SAF.s.2}		# type of flow model

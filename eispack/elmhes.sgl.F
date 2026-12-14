@@ -84,11 +84,13 @@ c
             y = y / x
             a(i,mm1) = y
 c
-            do 140 j = m, n
-  140       a(i,j) = a(i,j) - y * a(m,j)
+            DO j = m, n
+            a(i,j) = a(i,j) - y * a(m,j)
+            END DO
 c
-            do 150 j = 1, igh
-  150       a(j,m) = a(j,m) + y * a(j,i)
+            DO j = 1, igh
+            a(j,m) = a(j,m) + y * a(j,i)
+            END DO
 c
   160    continue
 c

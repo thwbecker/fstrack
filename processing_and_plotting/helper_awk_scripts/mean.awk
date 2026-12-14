@@ -3,7 +3,6 @@
 #
 # there's also avg, which can do different kinds of means
 #
-# $Id: mean.awk,v 1.1 2004/10/28 20:40:49 becker Exp twb $
 #
 BEGIN{
     sum=0.0;

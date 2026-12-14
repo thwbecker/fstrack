@@ -21,7 +21,6 @@ BEGIN{
 # for plotting purposes
 #
 #
-# $Id: histogram.awk,v 1.1 2007/01/13 21:15:09 becker Exp becker $
 #
 # number of bins
 #

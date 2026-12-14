@@ -4,7 +4,6 @@ c     FORTRAN subroutines needed by the code
 c
 c     for documentation, see the book
 c
-c     $Id: numrec_svd.F,v 1.2 2003/02/26 06:26:11 becker Exp $
 c
       FUNCTION pythag(a,b)
 #include "fortran_precision.h"
@@ -231,7 +230,11 @@ CU    USES pythag
             endif
             goto 3
           endif
-          if(its.eq.30) pause 'no convergence in svdcmp'
+          if(its.eq.30) then
+c           was: pause 'no convergence in svdcmp' (PAUSE is a deleted
+c           feature, and would read from stdin)
+             write(0,*) 'svdcmp: WARNING: no convergence in svdcmp'
+          endif
           x=w(l)
           nm=k-1
           y=w(nm)

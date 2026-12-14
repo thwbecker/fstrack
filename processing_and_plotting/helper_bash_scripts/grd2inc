@@ -1,7 +1,6 @@
 #!/bin/bash
 #
 # obtain increments from GMT grd file
-# $Id: grd2inc,v 1.1 2002-10-21 16:48:10-07 tbecker Exp $
 #
 name=${1-tmp.grd}
 mode=${2-1}			# 1: -I/ format 2: just x 3: just y 4: x and y (but no -I)

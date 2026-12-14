@@ -11,7 +11,6 @@
   
 
 
-  $Id: cornerflow.c,v 1.3 2010/12/31 18:59:17 becker Exp $
   
 
 */
@@ -26,7 +25,8 @@ void  calc_cornerflow_constants(int mode, COMP_PRECISION vel,
 				char **argv)
 {
   COMP_PRECISION cosa,sina;
-  sincos(alpha,&sina,&cosa);
+  sina = sin(alpha);
+  cosa = cos(alpha);
   switch(mode){
     //
     // listed are the BCs for boundary one and two as in Table 1
@@ -88,7 +88,8 @@ COMP_PRECISION stream(COMP_PRECISION *xcyl,
 {
   COMP_PRECISION sint,cost,theta;
   theta = xcyl[FSTRACK_THETA];
-  sincos(theta,&sint,&cost);
+  sint = sin(theta);
+  cost = cos(theta);
   return xcyl[FSTRACK_R] * corner_theta(theta,a,b,c,d,sint,cost);
 }
 //
@@ -101,7 +102,8 @@ void cylvel(COMP_PRECISION *xcyl, COMP_PRECISION *veccyl,
 {
   COMP_PRECISION cost,sint,theta;
   theta = xcyl[FSTRACK_THETA];
-  sincos(theta,&sint,&cost);
+  sint = sin(theta);
+  cost = cos(theta);
   veccyl[FSTRACK_R]     =  corner_theta_dt(theta,a,b,c,d,sint,cost);
   veccyl[FSTRACK_THETA] = -corner_theta(   theta,a,b,c,d,sint,cost);
 }
@@ -111,7 +113,8 @@ void cyl2cart(COMP_PRECISION *xcyl, COMP_PRECISION *xcart)
 {
   COMP_PRECISION cost,sint,theta;
   theta = xcyl[FSTRACK_THETA];
-  sincos(theta,&sint,&cost);
+  sint = sin(theta);
+  cost = cos(theta);
   
   xcart[FSTRACK_X] =  sint * xcyl[FSTRACK_R];
   xcart[FSTRACK_Y] = -cost * xcyl[FSTRACK_R];
@@ -129,7 +132,8 @@ void cylvec2cartvec(COMP_PRECISION *xcyl, COMP_PRECISION *vcyl,
 {
   COMP_PRECISION sint,cost,theta;
   theta = xcyl[FSTRACK_THETA];
-  sincos(theta,&sint,&cost);
+  sint = sin(theta);
+  cost = cos(theta);
   /* 
      e_r =     {sin(theta), -cos(theta)}
      e_theta = {cos(theta),  sin(theta)}

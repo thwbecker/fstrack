@@ -44,8 +44,9 @@ c     ------------------------------------------------------------------
 c
       do 100 i = 1, n
 c
-         do 80 j = i, n
-   80    z(j,i) = a(j,i)
+         DO j = i, n
+         z(j,i) = a(j,i)
+         END DO
 c
          d(i) = a(n,i)
   100 continue
@@ -59,8 +60,9 @@ c     .......... for i=n step -1 until 2 do -- ..........
          scale = 0.0
          if (l .lt. 2) go to 130
 c     .......... scale row (algol tol then not needed) ..........
-         do 120 k = 1, l
-  120    scale = scale + abs(d(k))
+         DO k = 1, l
+         scale = scale + abs(d(k))
+         END DO
 c
          if (scale .ne. 0.0) go to 140
   130    e(i) = d(l)
@@ -84,8 +86,9 @@ c
          h = h - f * g
          d(l) = f - g
 c     .......... form a*u ..........
-         do 170 j = 1, l
-  170    e(j) = 0.0
+         DO j = 1, l
+         e(j) = 0.0
+         END DO
 c
          do 240 j = 1, l
             f = d(j)
@@ -111,15 +114,17 @@ c
 c
          hh = f / (h + h)
 c     .......... form q ..........
-         do 250 j = 1, l
-  250    e(j) = e(j) - hh * d(j)
+         DO j = 1, l
+         e(j) = e(j) - hh * d(j)
+         END DO
 c     .......... form reduced a ..........
          do 280 j = 1, l
             f = d(j)
             g = e(j)
 c
-            do 260 k = j, l
-  260       z(k,j) = z(k,j) - f * e(k) - g * d(k)
+            DO k = j, l
+            z(k,j) = z(k,j) - f * e(k) - g * d(k)
+            END DO
 c
             d(j) = z(l,j)
             z(i,j) = 0.0
@@ -135,21 +140,25 @@ c     .......... accumulation of transformation matrices ..........
          h = d(i)
          if (h .eq. 0.0) go to 380
 c
-         do 330 k = 1, l
-  330    d(k) = z(k,i) / h
+         DO k = 1, l
+         d(k) = z(k,i) / h
+         END DO
 c
-         do 360 j = 1, l
+         DO j = 1, l
             g = 0.0
 c
-            do 340 k = 1, l
-  340       g = g + z(k,i) * z(k,j)
+            DO k = 1, l
+            g = g + z(k,i) * z(k,j)
+            END DO
 c
-            do 360 k = 1, l
+            DO k = 1, l
                z(k,j) = z(k,j) - g * d(k)
-  360    continue
+            END DO
+         END DO
 c
-  380    do 400 k = 1, l
-  400    z(k,i) = 0.0
+  380    DO k = 1, l
+         z(k,i) = 0.0
+         END DO
 c
   500 continue
 c

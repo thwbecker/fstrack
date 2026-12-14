@@ -9,7 +9,6 @@
 #
 # lon1 lat1 lon2 lat2 ... azimuth[deg]
 #
-# $Id: calc_azimuth.awk,v 1.1 2003/10/20 00:57:45 becker Exp becker $
 #
 BEGIN{
   twopi=6.2831853071795864769252867665590;

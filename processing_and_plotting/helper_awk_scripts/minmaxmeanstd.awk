@@ -2,7 +2,6 @@
 # calculate the minimum, maximum, mean, and standard, and N
 # deviation of col
 #
-# $Id: minmaxmeanstd.awk,v 1.1 2002/12/27 22:01:31 becker Exp becker $
 #
 BEGIN {
   sum = sum2 = 0.0;

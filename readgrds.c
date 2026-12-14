@@ -33,7 +33,6 @@
   velscale is the scaling velocity, output is in cm/yr NOT deg
 
 
-  $Id: readgrds.c,v 1.20 2010/12/31 18:59:17 becker Exp $
 
   input_mode determines if we read GMT grd files or our own double prec binary 
   format
@@ -89,7 +88,7 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
       strcpy(suffix,"bin");
     }
     if(model->amode == ONLY_VEL_STATS){
-      sprintf(vsfile_loc,"%s.%s",VSFILE,model->ostring);
+      fs_snprintf(vsfile_loc,sizeof(vsfile_loc),"%s.%s",VSFILE,model->ostring);
       fprintf(stderr,"read_vel_grids: writing z rms_vr rms_vt rms_vp rms_vh to %s\n",
 	      vsfile_loc);
       out=myopen(vsfile_loc,"w","read_vel_grids");
@@ -120,7 +119,7 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
 	      exit(-1);
 	    }
 #else  /* new */
-	    sprintf(header->name,"%s",sname);
+	    fs_snprintf(header->name,sizeof(header->name),"%s",sname);
 	    if (GMT_read_grd_info (sname,header)) {
 	      fprintf (stderr, "read_vel_grids: error opening file %s\n", sname);
 	      exit(-1);
@@ -130,14 +129,14 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
 	    in=myopen(sname,"r","read_vel_grids");
 	    // read header type of information
 	    header->node_offset=FALSE;
-	    fread(&header->x_min, sizeof(double), 1, in);
-	    fread(&header->x_max, sizeof(double), 1, in);
-	    fread(&header->y_min, sizeof(double), 1, in);
-	    fread(&header->y_max, sizeof(double), 1, in);
-	    fread(&header->x_inc, sizeof(double), 1, in);
-	    fread(&header->y_inc, sizeof(double), 1, in);
-	    fread(&header->nx, sizeof(int), 1, in);
-	    fread(&header->ny, sizeof(int), 1, in);
+	    fread_check(&header->x_min, sizeof(double), 1, in, "read_vel_grids");
+	    fread_check(&header->x_max, sizeof(double), 1, in, "read_vel_grids");
+	    fread_check(&header->y_min, sizeof(double), 1, in, "read_vel_grids");
+	    fread_check(&header->y_max, sizeof(double), 1, in, "read_vel_grids");
+	    fread_check(&header->x_inc, sizeof(double), 1, in, "read_vel_grids");
+	    fread_check(&header->y_inc, sizeof(double), 1, in, "read_vel_grids");
+	    fread_check(&header->nx, sizeof(int), 1, in, "read_vel_grids");
+	    fread_check(&header->ny, sizeof(int), 1, in, "read_vel_grids");
 	  }
 	  if(!init){
 	    /* 
@@ -241,7 +240,7 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
 	    GMT_cdf_read_grd (sname,header,fgrd, 0.0, 0.0, 0.0, 0.0, dummy, 0);
 #endif
 	  else{
-	    fread(dgrd,sizeof(double),header->nx*header->ny,in);
+	    fread_check(dgrd,sizeof(double),(size_t)(header->nx*header->ny),in,"read_vel_grids");
 	    fclose(in);
 	  }
 	  //

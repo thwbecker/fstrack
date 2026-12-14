@@ -1,7 +1,6 @@
 !
 ! d-rex matrix utility routines
 !
-! $Id: drex_matrix.f90,v 1.3 2011/04/12 06:18:38 becker Exp $
 !
 ! based on Drex by Kaminski, and further routines by Jules 
 ! Browaeys as of July 2005

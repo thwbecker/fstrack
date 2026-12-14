@@ -4,7 +4,6 @@ c     cartesian version
 c
 c     Runge Kutta driver modified from Numerical Recipes
 c 
-c     $Id: odeintell_cart.F,v 1.3 2011/04/12 06:19:09 becker Exp $
 c
       SUBROUTINE odeintell_cart(ystart,nvar,x1,x2,eps,h1,hmin,
      &     vx,vy,vz,nx,ny,nz,dx,dy,xymax,zlevels,vtimes,

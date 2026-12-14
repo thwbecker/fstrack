@@ -1,5 +1,4 @@
 #
-# $Id: geomean.awk,v 1.4 2002/05/28 14:04:49 becker Exp $
 #
 # calculates the area weighted mean of data given in 
 #

@@ -4,7 +4,6 @@
 c
 c     fortran program to test RK part
 c
-c     $Id: driver.F,v 1.7 2002/03/18 20:16:44 becker Exp $
 c
       parameter (nr=10,ntheta=10,nphi=10,nv=nr*ntheta*nphi)
 

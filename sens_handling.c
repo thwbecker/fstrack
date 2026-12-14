@@ -5,7 +5,6 @@
 routines dealing with surface wave sensitivities
 
 
-$Id: sens_handling.c,v 1.11 2010/12/31 18:59:17 becker Exp $
 
 
 */
@@ -217,7 +216,7 @@ void read_sw_sens(struct mod *model)
 
   for(i=0;i < N_SW_SENS;i++){
     model->swsens[i].p = p[i];	/* period */
-    sprintf(fname,"%s/%s.%g.dat",getenv("HOME"),model->sw_sens_file,model->swsens[i].p);
+    fs_snprintf(fname,sizeof(fname),"%s/%s.%g.dat",getenv("HOME"),model->sw_sens_file,model->swsens[i].p);
     in = fopen(fname,"r");
     if(!in){
       fprintf(stderr,"read_sw_sens: could not open kernel files\n");

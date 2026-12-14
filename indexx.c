@@ -9,7 +9,6 @@
 
   based on numerical recipes
 
-  $Id: indexx.c,v 1.3 2004/04/19 18:41:12 becker Exp $
   
 */
 

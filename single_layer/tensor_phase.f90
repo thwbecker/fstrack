@@ -1,48 +1,45 @@
-	program tensor_phase
+        program tensor_phase
 
-!	splitting analysis in SKS/SKKS incidence angle range for single tensor
+!       splitting analysis in SKS/SKKS incidence angle range for single tensor
 
 !input: files with cijkl in 81 component form in ascii format
-!	assumes cijkl in GPa (axes x=1=E, y=2=N, z=3=up),
-!	divided by density in g/cm^3 (sic) - output by c6x6to81_dens
+!       assumes cijkl in GPa (axes x=1=E, y=2=N, z=3=up),
+!       divided by density in g/cm^3 (sic) - output by c6x6to81_dens
 !       names hardwired to depth_050,...,depth_300.cijkl (# is bottom of layer)
-!	incidence angle range and increment in degrees: SKS/SKKS 3:2:17
-!	azimuth range and increment in degrees: 0:5:355
+!       incidence angle range and increment in degrees: SKS/SKKS 3:2:17
+!       azimuth range and increment in degrees: 0:5:355
 
 !output:files with incidence angle, azimuth, fast direction as x and y
-!	unit components, fast az, delay time slow-fast qS over 50 km layer thickness (s)
-!	given incidence angle 
+!       unit components, fast az, delay time slow-fast qS over 50 km layer thickness (s)
+!       given incidence angle
 !       one file per tensor (layer), names hardwired to depth_050,...,depth_300.out
 
-! Feb. 2005	by Vera Schulte-Pelkum
+! Feb. 2005     by Vera Schulte-Pelkum
 ! 
 ! minor modification by TWB
 !
-! $Id: tensor_phase.f90,v 1.4 2005/07/01 21:54:24 becker Exp becker $
 !
-	
-	implicit none
-	
-	character (len=256)::		tensorfilename,outfilename
-	character (len=48)::		scalefactstr,densitystr,minazstr,maxazstr
-	character (len=48)::		azintstr,minincstr,maxincstr,incintstr
-	
-	integer ::			itensor,iout
-	integer ::			iargc,iaz,iinc			
-	integer ::			i,j,k,l,ilay
-	
-	
-	double precision ::		az,minaz,maxaz,azint
-	double precision ::             inc,mininc,maxinc,incint
-	double precision ::             laythick
-	double precision ::             dt,faz,sfastx,sfasty
+
+        implicit none
+
+        character (len=256)::           tensorfilename,outfilename
+
+        integer ::                      itensor,iout
+        integer ::                      iaz,iinc
+        integer ::                      ilay
+
+
+        double precision ::             az,minaz,maxaz,azint
+        double precision ::             inc,mininc,maxinc,incint
+        double precision ::             laythick
+        double precision ::             dt,faz,sfastx,sfasty
         double precision ::             vsphase(2)
-	double precision, dimension(3,3,3,3)::      c
-			
-!	i/o file numbers
-	itensor = 	10
-	iout    =       11
-		
+        double precision, dimension(3,3,3,3)::      c
+
+!       i/o file numbers
+        itensor =       10
+        iout    =       11
+
 ! limits for azimuth loop 
         minaz = 0d0
         azint = 5d0
@@ -54,7 +51,7 @@
         maxinc = 15d0
 ! layer thickness        
 !        laythick = 50d0
-	laythick = 350d0
+        laythick = 350d0
 
         ! loop over 6 layers
         do ilay = 1,6
@@ -83,21 +80,21 @@
               outfilename = 'depth_300.out'
            end if
            
-           !	read scaled tensor
+           !    read scaled tensor
            open(itensor,file = tensorfilename)
            call vera_read_cijkl(c,itensor)
            close(itensor)
-           ! 	open output file for this layer
+           !    open output file for this layer
            open(iout,file = outfilename)
            !           write(iout,*) '# inc   az    sfastx     sfasty    faz    dt'
            
-           !	loop over incidence angles
+           !    loop over incidence angles
            inc = mininc
            iinc = 0
            incloop: do 
               if(inc > maxinc) exit incloop
               
-              !	  loop over azimuth
+              !   loop over azimuth
               az = minaz
               iaz = 0
               iinc = iinc + 1
@@ -107,17 +104,17 @@
                  ! compute splitting for a single layer
                  call vera_layer_split_from_tensor_ftrn(c,&
                       inc,az,laythick,sfastx,sfasty,faz,dt,vsphase)
-                 !	    write inc, az, sfastx, sfasty, dt(layer) to file 
+                 !          write inc, az, sfastx, sfasty, dt(layer) to file
                  call vera_print_splitting_ftrn(inc,az,sfastx,sfasty,faz,dt,iout)
                  az = az + azint
               end do azloop
-	  
+
               inc = inc + incint
               
            end do incloop
            
         close(iout)
-	
+
      end do
      
      

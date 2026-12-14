@@ -1,6 +1,5 @@
 //
 // real constants (some of those are also still set in input_para.c
-// $Id: constants.h,v 1.11 2010/12/31 18:59:17 becker Exp $
 //
 #ifndef SINGLE_PRECISION
 // Runge Kutta eps default precision factor

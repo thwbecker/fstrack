@@ -2,7 +2,6 @@
 #
 # plot a pdf or ps file of a GMT colorscale
 #
-# $Id: showcpt,v 1.2 2002/11/22 02:31:36 becker Exp becker $
 #
 if [ $# -eq 0 ];then
     echo $0: usage:

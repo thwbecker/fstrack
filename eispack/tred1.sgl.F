@@ -56,8 +56,9 @@ c     .......... for i=n step -1 until 1 do -- ..........
          scale = 0.0
          if (l .lt. 1) go to 130
 c     .......... scale row (algol tol then not needed) ..........
-         do 120 k = 1, l
-  120    scale = scale + abs(d(k))
+         DO k = 1, l
+         scale = scale + abs(d(k))
+         END DO
 c
          if (scale .ne. 0.0) go to 140
 c
@@ -84,8 +85,9 @@ c
          d(l) = f - g
          if (l .eq. 1) go to 285
 c     .......... form a*u ..........
-         do 170 j = 1, l
-  170    e(j) = 0.0
+         DO j = 1, l
+         e(j) = 0.0
+         END DO
 c
          do 240 j = 1, l
             f = d(j)
@@ -110,15 +112,17 @@ c
 c
          h = f / (h + h)
 c     .......... form q ..........
-         do 250 j = 1, l
-  250    e(j) = e(j) - h * d(j)
+         DO j = 1, l
+         e(j) = e(j) - h * d(j)
+         END DO
 c     .......... form reduced a ..........
          do 280 j = 1, l
             f = d(j)
             g = e(j)
 c
-            do 260 k = j, l
-  260       a(k,j) = a(k,j) - f * e(k) - g * d(k)
+            DO k = j, l
+            a(k,j) = a(k,j) - f * e(k) - g * d(k)
+            END DO
 c
   280    continue
 c

@@ -3,7 +3,6 @@ c
 c
 c     from the expokit package, see comments below for copyright etc.
 c
-c     $Id: dgpadm.F,v 1.3 2002/12/27 19:56:02 becker Exp $
 c
 
 *----------------------------------------------------------------------|

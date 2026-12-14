@@ -2,7 +2,6 @@
 #
 # determine equal area mean of log of value of data on a geographic grid
 #
-# $Id: grd2geo_mean,v 1.1 2002-10-21 16:48:10-07 tbecker Exp $
 #
 if [ $# -lt 1 ];then
 	echo `basename $0`: usage: `basename $0` file.grd > "/dev/stderr"

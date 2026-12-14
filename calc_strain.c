@@ -1,7 +1,6 @@
 #include "fstrack.h"
 /*
 
- $Id: calc_strain.c,v 1.23 2007/02/28 19:12:44 becker Exp $
  
  routines to determine various train matrices and the 
  bailout criterion accoring to mstrain
@@ -167,7 +166,7 @@ COMP_PRECISION mstrain(COMP_PRECISION *val)
   // simply use size of largest eigenvalue
   return sqrt(val[2])-1.0;
 #elif defined MAX_FRAC_EVAL_STRAIN
-  COMP_PRECISION f1,f2,f3;
+  COMP_PRECISION f1,f2;
   //
   // use logarithmic strains
   //

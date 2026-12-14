@@ -1,6 +1,5 @@
 c
 c     
-c $Id: weights.F,v 1.1 2002/10/12 20:37:13 tbecker Exp $
 c     
 c
       subroutine weights(xi,x,n,m,c)

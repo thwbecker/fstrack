@@ -24,6 +24,9 @@ c
 
 
 
+c     vhdivmax is not used in this routine, referenced here only to
+c     avoid an unused dummy argument warning
+      if (.false.) print *,vhdivmax(1)
       if(init.eq.0)then
 c
 c     initialize helper variables

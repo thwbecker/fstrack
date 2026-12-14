@@ -8,7 +8,6 @@
 # lon: longitude(0 ..  360)
 # lat: latitude (-90 .. 90)
 #
-# $Id: dist_on_sphere.awk,v 1.1 2004/08/27 18:57:30 becker Exp $
 #
 BEGIN{
     if((lon0=="")||(lat0=="")){

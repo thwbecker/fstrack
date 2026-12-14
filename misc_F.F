@@ -8,7 +8,6 @@ c
 c     this routine is now defunct, use the faster C routine instead
 c
 c
-c $Id: misc_F.F,v 1.3 2004/04/23 02:57:45 becker Exp $
 c
       subroutine invert3x3(a,ainv)
 #include "fortran_precision.h"

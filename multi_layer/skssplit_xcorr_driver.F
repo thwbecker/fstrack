@@ -4,7 +4,6 @@ c based on code by Peter Shearer and various others, see individual READMEs
 c and source code comments for details and description
 c  
 c
-c $Id: skssplit_xcorr_driver.F,v 1.1 2011/04/12 06:19:51 becker Exp becker $
 c
 c
 c      program skssplit_xcorr
@@ -48,13 +47,18 @@ c
 #define NMAX_SAMPLE 16384
       implicit none
       
-      integer ::		iread,iaz,iout,i,ipeakr,ipeakt,iargc
-      integer ::		status,npts
+      integer ::                iread,iout,i
+      integer ::                status,npts
       integer ::  null
-      real    ::		svrpeak,svtpeak,svrpeaktime,svtpeaktime,dt,misfit
-      real    ::		fastaz,delta,rayp,az,dum
+      real    ::                misfit
+      real    ::                fastaz,delta,rayp,az,dum
+      real,dimension(1:NMAX_SAMPLE) ::  t,svr,svt
+#ifdef USE_COMMAND_LINE_AND_FILES
+      integer ::                iaz
+#else
+      integer ::                iargc
       character*200  rayp_string,az_string
-      real,dimension(1:NMAX_SAMPLE) ::	t,svr,svt,xcorrfn
+#endif
 
 #ifdef USE_COMMAND_LINE_AND_FILES
 ! input file
@@ -74,7 +78,7 @@ c
          print*, 'usage: skssplit_xcorr_stream rayp az'
          print*, '       calculates SKS splitting'
          stop
-      end if 	
+      end if
       call getarg(1,rayp_string)
       call getarg(2,az_string) 
       read(rayp_string,*)rayp

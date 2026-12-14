@@ -57,14 +57,21 @@ c
 c     ------------------------------------------------------------------
 c
       ierr = 0
+c     initialized only to avoid compiler warnings, all are set before use
+      l = 0
+      m = 0
+      p = 0.0
+      q = 0.0
+      r = 0.0
       norm = 0.0d0
       k = 1
 c     .......... store roots isolated by balanc
 c                and compute matrix norm ..........
       do 50 i = 1, n
 c
-         do 40 j = k, n
-   40    norm = norm + abs(h(i,j))
+         DO j = k, n
+         norm = norm + abs(h(i,j))
+         END DO
 c
          k = i
          if (i .ge. low .and. i .le. igh) go to 50
@@ -102,8 +109,9 @@ c     .......... form shift ..........
 c     .......... form exceptional shift ..........
       t = t + x
 c
-      do 120 i = low, en
-  120 h(i,i) = h(i,i) - x
+      DO i = low, en
+      h(i,i) = h(i,i) - x
+      END DO
 c
       s = abs(h(en,na)) + abs(h(na,enm2))
       x = 0.75d0 * s

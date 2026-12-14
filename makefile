@@ -2,7 +2,6 @@
 # makefile for fstrack, a finite strain tracker and splitting/anisotropy tools
 # will compile only anisotropy tools by default
 #
-# $Id: makefile,v 1.17 2006/08/14 23:51:27 becker Exp becker $
 #
 # requirements: GMT (for flow part), EISPACK, DREX
 #
@@ -60,11 +59,14 @@ PREM_INCS = prem.h
 # comment this out, if not needed. if left in, will need the hc package as well
 #
 GGRD_DIR = $(HC_HOME)/
-GGRD_INCLUDES = -I$(GGRD_DIR)/ -DUSE_GGRD -DFSTRACK_USE_GGRD
-GGRD_HDR = $(GGRD_DIR)/hc.h
+# (the include directories are only added if HC_HOME is set, so that
+# the tools that do not need HC compile without warnings)
+GGRD_INCLUDES = $(if $(HC_HOME),-I$(GGRD_DIR)/src/ -I$(GGRD_DIR)/src/ggrd/ -I$(GGRD_DIR)/src/sh/) \
+	-DUSE_GGRD -DFSTRACK_USE_GGRD -DUSE_GMT4
+GGRD_HDR = $(GGRD_DIR)/src/hc.h
 GGRD_LIB =  $(GGRD_DIR)/objects/$(ARCH)/libggrd.a 
 GGRD_LIBS = -L$(GGRD_DIR)/objects/$(ARCH)/ -lggrd -lhc 
-GGRD_LIBS_DBG = -L$(GGRD_DIR)/objects/$(ARCH)/ -lggrd.dbg -lhc.dbg
+GGRD_LIBS_DBG = -L$(GGRD_DIR)/objects/$(ARCH)/ -lggrd.dbg -lhc
 
 FSTRACK_OBJS = $(ODIR)/input_para.o $(ODIR)/state_handling.o  \
 	$(ODIR)/output.o  $(ODIR)/init.o
@@ -119,7 +121,7 @@ AOBJS = $(ODIR)/calc_isa.o $(ODIR)/advect.o \
 AOBJS_DEBUG = $(AOBJS:.o=.dbg.o)
 AOBJS_DFAST = $(AOBJS:.o=.dfast.o)
 #
-INCLUDES = -I$(GMT4HOME)/include/ -I$(NETCDFDIR)/include/ \
+INCLUDES = $(if $(GMT4HOME),-I$(GMT4HOME)/include/) $(if $(NETCDFDIR),-I$(NETCDFDIR)/include/) \
 	$(DREX_INCLUDE) $(VERA_INCLUDES) $(PREM_DEFINES) $(GGRD_INCLUDES)
 #
 # p,T models

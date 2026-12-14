@@ -2,7 +2,6 @@
 
 header file for PREM utilities
 
-$Id: prem.h,v 1.1 2006/06/15 20:23:06 becker Exp $
 
 
 */

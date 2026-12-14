@@ -14,7 +14,6 @@
 
   if use_isa flag is set, will assume infinite strain axes
 
-  $Id: average_tracers.c,v 1.25 2006/08/22 20:02:34 becker Exp $
 
 */
 int main(int argc, char **argv)
@@ -110,7 +109,7 @@ int main(int argc, char **argv)
   // expect those depth levels to be reflected in the tracer.f.s.*.dat 
   // files
   //
-  sprintf(filename,"%s.%s",TDFILE,ostring);
+  fs_snprintf(filename,sizeof(filename),"%s.%s",TDFILE,ostring);
   in=myopen(filename,"r",argv[0]);
   ntlevels = 0;
   tlevel = (COMP_PRECISION *)malloc(sizeof(COMP_PRECISION));
@@ -144,7 +143,7 @@ int main(int argc, char **argv)
   */
   otracer = 0;
   for(i=0;i < ntlevels;i++){	/* depth loop */
-    sprintf(filename,"%s.%s.%g.%s","tracer",TSFILE,tlevel[i],ostring);
+    fs_snprintf(filename,sizeof(filename),"%s.%s.%g.%s","tracer",TSFILE,tlevel[i],ostring);
     in=myopen(filename,"r",argv[0]);
     ntracer = found = 0;
     while(((use_isa == 0)&&
@@ -412,7 +411,7 @@ int main(int argc, char **argv)
     //
     // output of average tensor components for regular averaging, not ISA nor TI
     //
-    sprintf(filename,"%s.%s.avg.%s","tracer",TSFILE,ostring);
+    fs_snprintf(filename,sizeof(filename),"%s.%s.avg.%s","tracer",TSFILE,ostring);
     in=myopen(filename,"w",argv[0]);
     fprintf(stderr,"%s: writing averaged tensor components to %s\n",argv[0],filename);
     for(i=0;i < otracer;i++)
@@ -426,7 +425,7 @@ int main(int argc, char **argv)
   //
   // output of average eigensystem
   //
-  sprintf(filename,"%s.%s.es.avg.%s","tracer",TSFILE,ostring);
+  fs_snprintf(filename,sizeof(filename),"%s.%s.es.avg.%s","tracer",TSFILE,ostring);
   in=myopen(filename,"w",argv[0]);
   fprintf(stderr,"%s: writing averaged horizontal eigensystem to %s\n",argv[0],filename);
   for(i=0;i < otracer;i++)// format is lon lat azi eh*log(e1/e2) Lrr
@@ -440,7 +439,7 @@ int main(int argc, char **argv)
   //
   dz = tlevel[ntlevels-1] - tlevel[0];
   fprintf(stderr,"%s: total layer thickness determined as %g km\n",argv[0],dz);
-  sprintf(filename,"%s.%s.dazi.%s","tracer",TSFILE,ostring);
+  fs_snprintf(filename,sizeof(filename),"%s.%s.dazi.%s","tracer",TSFILE,ostring);
   in=myopen(filename,"w",argv[0]);
   fprintf(stderr,"%s: writing total absolute fast angular differences to %s\n",
 	  argv[0],filename);

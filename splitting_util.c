@@ -4,7 +4,6 @@ routines to perform analysis of elastic tensors in terms of splitting
 (see also single_layer)
 
 
-$Id: splitting_util.c,v 1.8 2016/09/05 04:44:47 becker Exp $
 
 */
 #include "fstrack.h"

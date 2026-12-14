@@ -6,7 +6,6 @@
 #
 # JUST FOR TESTING PURPOSES
 #
-# $Id: dist_on_sphere_tp.awk,v 1.1 2001/08/06 15:41:33 becker Exp $
 #
 BEGIN{
 }

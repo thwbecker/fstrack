@@ -9,7 +9,6 @@ c     depending on the idisp setting, spectral input for spectoseis, full seismo
 c     be computed. 
 c     for input file examples, see the examples/ subdirectory and produce_splitting_layers.awk
 c     
-c     $Id: anicake.F,v 1.1 2010/12/31 19:00:09 becker Exp becker $
 c     
 c     
 c     c Program ANICAKE is modified from ANIPLANE to permit each layer to be
@@ -21,7 +20,7 @@ c
 c     REQUIRES: ANIEIGEN, ANILAYER, ANIFACE, CINVERT, UTILCMAT, UTILCIJKL, GETHEX
 c     
 c     
-c     minor modifications by Thorsten Becker (twb@usc.edu)
+c     minor modifications by Thorsten Becker (thwbecker@post.harvard.edu)
 c     
 c     - if output file is set to stdout, stdout is used to print
 c     the harmonic response
@@ -90,13 +89,11 @@ c      parameter imaxfreq=20000  ! max number of samples
 
 !     
 !     
-      character*80 vel_file,out_file,coup_file,suffix,filename
+      character*80 out_file,suffix,filename
       integer laydep(5),outs
-      logical debug,first
-      real*8 c0(3,3,3,3),cr(3,3,3,3),c1(3,3,3,3),rho
-      real*8 sym33(3,3),sym33r(3,3),acfln(5)
-      real*8 cael(3,3,3,3),ciso(3,3,3,3),dcdz(3,3,3,3)
-      real*8 pvel0,pgrad,dz,zmin,zmax,z,zmid(0:max_layer)
+      logical first
+      real*8 sym33r(3,3),acfln(5)
+      real*8 pgrad,dz,zmax,z,zmid(0:max_layer)
       real*8 rp,cond_num,rh(0:max_layer)
       double complex h(0:max_layer)
       real*8 freq,freqmin,freqmax,freqspace
@@ -107,7 +104,6 @@ c     added for anicake to save info for each layer (max_layer layer maximum)
      &     symlay(3,0:max_layer),clay_orig(3,3,3,3,0:max_layer)
 c     
 c     ANIEIGEN parameters
-      real*8 sym(3)
       double complex q(3,6),pol(3,6,0:max_layer),
      &     e(6,6,0:max_layer),dscr(6,6)
       double complex d(6,6,0:max_layer),dinv(6,6,0:max_layer),
@@ -123,15 +119,14 @@ c
 c     generalized reflection/transmission coefficients
       double complex gtran_d(3,3,0:max_layer),gtran_u(3,3,0:max_layer)
       double complex gref_d(3,3,0:max_layer),gref_u(3,3,0:max_layer)
-      double complex sref_d(3,3),stran_d(3,3),stran_u(3,3),sref_u(3,3)
+      double complex sref_d(3,3),stran_d(3,3),stran_u(3,3)
 c     
 c     coupling variables
-      double complex dddz(6,6),couple(6,6)
 c     
 c     scratch and convenience variables
       double complex ci33(3,3),cs1
-      double complex c2scr1(3,3),c2scr2(3,3),c2scr3(3,3),c2scr4(3,3)
-      real*8 rscr1,rscr2,rscr3,theta,symt(3,3)
+      double complex c2scr1(3,3),c2scr2(3,3),c2scr3(3,3)
+      real*8 symt(3,3)
 
       double complex czero,cone,cpi,p,omega
       integer i,jj,j,k,icoefmat,num_dep,m,n,num_lay,idisp
@@ -201,6 +196,9 @@ c     main loop
 c
 c      print *,'OK start', azi_ref,stop_azi
       pass=0
+c     set in the first pass, initialized here to avoid warnings
+      save_rt=.false.
+      split_mode=0
       do while(loop_azi.and.(azi_ref+dazi.lt.stop_azi)) ! main loop for azimuth scans
 
          pass=pass+1
@@ -441,12 +439,12 @@ c
                                 ! those three are needed for spectoseis, idisp>=3
                                 !
          do jj=1,3              
-            qps(jj) = pol(jj,4,0)
-            qsvs(jj) = pol(jj,5,0)
-            qshs(jj) = pol(jj,6,0)
-            qpis(jj) = pol(jj,4,num_lay)
-            qsvis(jj) = pol(jj,5,num_lay)
-            qshis(jj) = pol(jj,6,num_lay)
+            qps(jj) = cmplx(pol(jj,4,0),kind=4)
+            qsvs(jj) = cmplx(pol(jj,5,0),kind=4)
+            qshs(jj) = cmplx(pol(jj,6,0),kind=4)
+            qpis(jj) = cmplx(pol(jj,4,num_lay),kind=4)
+            qsvis(jj) = cmplx(pol(jj,5,num_lay),kind=4)
+            qshis(jj) = cmplx(pol(jj,6,num_lay),kind=4)
          enddo
          
 *     print *,'eigenvector matrix calculated for all layers'
@@ -529,14 +527,14 @@ c     call CDISPMAT(tran_d(1,1,1),3)
 c     Start loop over frequency
          first=.true.
 c         do  freq=freqmin,freqmax,freqspace
-         ifreqc_max = (freqmax-freqmin)/freqspace
+         ifreqc_max = int((freqmax-freqmin)/freqspace)
          freq=freqmin
 c     print *,ifreqc_max,freqmax,freqmin,freqspace
          do ifreqc=1,ifreqc_max
 !
                                 ! single prec frequency
                                 !
-            freqs(ifreqc) = freq
+            freqs(ifreqc) = real(freq)
 !
             if (freq.ne.0.0d0) then
                omega=dcmplx(freq*2.0d0*3.1415927d0,0.0d0)
@@ -602,15 +600,15 @@ c     ##########################################################################
 ! for spectoseis
 !
                k=1
-               ppmats(ifreqc) = gtran_u(1,1,laydep(k))
-               svpmats(ifreqc) = gtran_u(1,2,laydep(k))
-               shpmats(ifreqc) = gtran_u(1,3,laydep(k))
-               psvmats(ifreqc) = gtran_u(2,1,laydep(k))
-               svsvmats(ifreqc) = gtran_u(2,2,laydep(k))
-               shsvmats(ifreqc) = gtran_u(2,3,laydep(k))
-               pshmats(ifreqc) = gtran_u(3,1,laydep(k))
-               svshmats(ifreqc) = gtran_u(3,2,laydep(k))
-               shshmats(ifreqc) = gtran_u(3,3,laydep(k))
+               ppmats(ifreqc) = cmplx(gtran_u(1,1,laydep(k)),kind=4)
+               svpmats(ifreqc) = cmplx(gtran_u(1,2,laydep(k)),kind=4)
+               shpmats(ifreqc) = cmplx(gtran_u(1,3,laydep(k)),kind=4)
+               psvmats(ifreqc) = cmplx(gtran_u(2,1,laydep(k)),kind=4)
+               svsvmats(ifreqc) = cmplx(gtran_u(2,2,laydep(k)),kind=4)
+               shsvmats(ifreqc) = cmplx(gtran_u(2,3,laydep(k)),kind=4)
+               pshmats(ifreqc) = cmplx(gtran_u(3,1,laydep(k)),kind=4)
+               svshmats(ifreqc) = cmplx(gtran_u(3,2,laydep(k)),kind=4)
+               shshmats(ifreqc) = cmplx(gtran_u(3,3,laydep(k)),kind=4)
             else
 !
 ! regular output
@@ -747,7 +745,7 @@ c               print *,'writing rt to ',trim(filename)
 !     
 
                if(fastaz.lt.0)then ! make fast azimuth be within 0 ... 180 
-                  fastaz = fastaz + 180d0
+                  fastaz = real(fastaz + 180d0)
                endif
                if(fastaz.gt.180)fastaz=fastaz-180
                if (null.eq.1) then 

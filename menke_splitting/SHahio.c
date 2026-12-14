@@ -6,6 +6,9 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 #include <sys/ioctl.h>
 #include <rpc/xdr.h>
 #include "SHahhead.h"
@@ -52,9 +55,7 @@ char	*ah_errlist[] = {
  *			-1		->	not enough head to read
  *			-2		->	bad data type
  */
-int	gethead(head,file_pt)
-	FILE	*file_pt;
-	ahhed	*head;
+int gethead(ahhed *head, FILE *file_pt)
 {
 	int	ierr = 0;
 
@@ -85,9 +86,7 @@ int	gethead(head,file_pt)
  *			1		->	no error
  *			-1		->	error writing header
  */
-int	puthead(head,file_pt)
-	FILE	*file_pt;
-	ahhed	*head;
+int puthead(ahhed *head, FILE *file_pt)
 {
 	int	ierr = 0;
 
@@ -108,8 +107,7 @@ int	puthead(head,file_pt)
  *			size of data type	->	no error
  *			-1			->	unknown data type
  */
-int	size(head)
-	ahhed	*head;
+int size(ahhed *head)
 {
 	int	type_size = 0;
 
@@ -150,9 +148,7 @@ int	size(head)
  *			-1	->	not enough heads
  *			-2	->	bad seek
  */
-int	tohead(n,file_pt)
-	FILE	*file_pt;
-	int	n;
+int tohead(int n, FILE *file_pt)
 {
 	ahhed	head;
 	int	i,ierr;
@@ -191,10 +187,7 @@ int	tohead(n,file_pt)
  *			number of elements read	->	OK
  *			-1			->	error
  */
-int	getdata(head,array,file_pt)
-	ahhed	*head;
-	char	*array;
-	FILE	*file_pt;
+int getdata(ahhed *head, char *array, FILE *file_pt)
 
 {
 	int ierr = 0;
@@ -216,10 +209,7 @@ int	getdata(head,array,file_pt)
  *			number of elements written	->	OK
  *			-1			->	error
  */
-int	putdata(head,array,file_pt)
-	ahhed	*head;
-	char	*array;
-	FILE	*file_pt;
+int putdata(ahhed *head, char *array, FILE *file_pt)
 {
 	int	ierr = 0;
 
@@ -240,10 +230,7 @@ int	putdata(head,array,file_pt)
  *			-1	->	error writing header
  *			-2	->	error writing data
  */
-int	putrecord(head,array,file_pt)
-	ahhed	*head;
-	char	*array;
-	FILE	*file_pt;
+int putrecord(ahhed *head, char *array, FILE *file_pt)
 {
 	int	ierr = 0;
 
@@ -266,10 +253,7 @@ int	putrecord(head,array,file_pt)
  *			-1	->	error reading header
  *			-2	->	error reading data
  */
-int	getrecord(head,array,file_pt)
-	ahhed	*head;
-	char	*array;
-	FILE	*file_pt;
+int getrecord(ahhed *head, char *array, FILE *file_pt)
 {
 	int	ierr = 0;
 
@@ -294,14 +278,9 @@ int	getrecord(head,array,file_pt)
  *			-1	->	error reading record
  *			-2	->	error allocating space for data
  */
-int	getrecord2(head,array,file_pt)
-	ahhed	*head;
-	char	**array;
-	FILE	*file_pt;
+int getrecord2(ahhed *head, char **array, FILE *file_pt)
 {
 	int	ierr = 0;
-	int 	gethead();
-	char	*mkdatspace();
 
 	if(gethead(head, file_pt) != 1) {
 		ierr = -1;
@@ -332,10 +311,7 @@ int	getrecord2(head,array,file_pt)
  *			-1	->	stream not long enough
  *			-2	->	error reading header
  */
-int	gogethead(n,head,file_pt)
-	int	n;
-	ahhed	*head;
-	FILE	*file_pt;
+int gogethead(int n, ahhed *head, FILE *file_pt)
 {
 	int	ierr = 0;
 
@@ -353,11 +329,7 @@ int	gogethead(n,head,file_pt)
  *			-1	->	stream not long enough
  *			-2	->	error reading record
  */
-int	gogetrecord(n,head,array,file_pt)
-	int	n;
-	ahhed	*head;
-	char	*array;
-	FILE	*file_pt;
+int gogetrecord(int n, ahhed *head, char *array, FILE *file_pt)
 
 {
 	int	ierr = 0;
@@ -380,13 +352,10 @@ int	gogetrecord(n,head,array,file_pt)
  *			written by Tom Boyd   6/10/85
  */
 
-int logger(char_pt,head_pt)
-ahhed *head_pt;
-char *char_pt;
+int logger(char *char_pt, ahhed *head_pt)
 
 {
 	int org,in,err,diff;
-	char *strncat();
 
 	err=0;
 
@@ -433,7 +402,7 @@ char *char_pt;
  *			0	->	stdout is not tty
  *			1	->	stdout is tty
  */
-int	out_is_tty()
+int out_is_tty(void)
 
 {
 
@@ -452,7 +421,7 @@ int	out_is_tty()
  *			0	->	stdin is not tty
  *			1	->	stdin is tty
  */
-int	in_is_tty()
+int in_is_tty(void)
 {
 
 	if(isatty(0))	/* sun specific --- stdin */
@@ -472,8 +441,7 @@ int	in_is_tty()
  *			character pointer	->	success
  *			NULL			->	failure
  */
-char	*mkdatspace(head)
-	ahhed	*head;
+char *mkdatspace(ahhed *head)
 {
   //char	*calloc();
 	
@@ -482,11 +450,9 @@ char	*mkdatspace(head)
 
 
 
-get_null_head(hed)
-ahhed	*hed;
+void get_null_head(ahhed *hed)
 {
 int	i;
-char	*strcpy();
 
 	strcpy(hed->station.code,"null");
 	strcpy(hed->station.chan,"null");
@@ -538,10 +504,7 @@ char	*strcpy();
 /* acpy(from,to,nbytes) copies nbytes from the array "from" to the
  *	array "to".
  */
-acpy(from,to,nbytes)
-char	*from;
-char	*to;
-unsigned	nbytes;
+void acpy(char *from, char *to, unsigned nbytes)
 {
 	while(nbytes--)
 		*from++ = *to++;
@@ -549,9 +512,7 @@ unsigned	nbytes;
 }
 
 
-ah_error(s1,s2,status)		/* print ah format error message and die */
-char	*s1,*s2;
-int	status;
+void ah_error(char *s1, char *s2, int status)	/* print ah format error message and die */
 {
 	extern	char	*progname;
 
@@ -575,9 +536,7 @@ int	status;
  *			0	->	ok
  *			-1	->	error
  */
-int	maxamp(head,data)
- 	ahhed	*head;
- 	char	*data;
+int maxamp(ahhed *head, char *data)
 {
 	float	*fpt;
 	double *dpt, dmin, dmax;
@@ -643,9 +602,7 @@ int	maxamp(head,data)
  *			-1		->	not enough head to read
  *			-2		->	bad data type
  */
-int	xdr_gethead(head,xdrs)
-	XDR	*xdrs;
-	ahhed	*head;
+int xdr_gethead(ahhed *head, XDR *xdrs)
 {
 	int	ierr = 0;
 
@@ -676,9 +633,7 @@ int	xdr_gethead(head,xdrs)
  *			1		->	no error
  *			-1		->	error writing header
  */
-int	xdr_puthead(head,xdrs)
-	XDR	*xdrs;
-	ahhed	*head;
+int xdr_puthead(ahhed *head, XDR *xdrs)
 {
 	int	ierr = 0;
 
@@ -700,9 +655,7 @@ int	xdr_puthead(head,xdrs)
  *			-1	->	not enough heads
  *			-2	->	bad seek
  */
-int	xdr_tohead(n,xdrs)
-	XDR	*xdrs;
-	int	n;
+int xdr_tohead(int n, XDR *xdrs)
 {
 	ahhed	head;
 	int	i,ierr,j;
@@ -800,10 +753,7 @@ int	xdr_tohead(n,xdrs)
  *			number of elements read	->	OK
  *			-1			->	error
  */
-int	xdr_getdata(head,array,xdrs)
-	ahhed	*head;
-	char	*array;
-	XDR	*xdrs;
+int xdr_getdata(ahhed *head, char *array, XDR *xdrs)
 
 {
 	int ierr = 0;
@@ -889,10 +839,7 @@ int	xdr_getdata(head,array,xdrs)
  *			number of elements written	->	OK
  *			-1			->	error
  */
-int	xdr_putdata(head,array,xdrs)
-	ahhed	*head;
-	char	*array;
-	XDR	*xdrs;
+int xdr_putdata(ahhed *head, char *array, XDR *xdrs)
 {
 	int	ierr = 0;
 	float *pfloat;
@@ -979,10 +926,7 @@ int	xdr_putdata(head,array,xdrs)
  *			-1	->	error writing header
  *			-2	->	error writing data
  */
-int	xdr_putrecord(head,array,xdrs)
-	ahhed	*head;
-	char	*array;
-	XDR	*xdrs;
+int xdr_putrecord(ahhed *head, char *array, XDR *xdrs)
 {
 	int	ierr = 0;
 
@@ -1005,10 +949,7 @@ int	xdr_putrecord(head,array,xdrs)
  *			-1	->	error reading header
  *			-2	->	error reading data
  */
-int	xdr_getrecord(head,array,xdrs)
-	ahhed	*head;
-	char	*array;
-	XDR	*xdrs;
+int xdr_getrecord(ahhed *head, char *array, XDR *xdrs)
 {
 	int	ierr = 0;
 
@@ -1031,14 +972,9 @@ int	xdr_getrecord(head,array,xdrs)
  *			-1	->	error reading record
  *			-2	->	error allocating space for data
  */
-int	xdr_getrecord2(head,array,xdrs)
-	ahhed	*head;
-	char	**array;
-	XDR	*xdrs;
+int xdr_getrecord2(ahhed *head, char **array, XDR *xdrs)
 {
 	int	ierr = 0;
-	int 	xdr_gethead();
-	char	*mkdatspace();
 
 	if(xdr_gethead(head, xdrs) != 1) {
 		ierr = -1;
@@ -1068,10 +1004,7 @@ int	xdr_getrecord2(head,array,xdrs)
  *			-1	->	stream not long enough
  *			-2	->	error reading header
  */
-int	xdr_gogethead(n,head,xdrs)
-	int	n;
-	ahhed	*head;
-	XDR	*xdrs;
+int xdr_gogethead(int n, ahhed *head, XDR *xdrs)
 {
 	int	ierr = 0;
 
@@ -1089,11 +1022,7 @@ int	xdr_gogethead(n,head,xdrs)
  *			-1	->	stream not long enough
  *			-2	->	error reading record
  */
-int	xdr_gogetrecord(n,head,array,xdrs)
-	int	n;
-	ahhed	*head;
-	char	*array;
-	XDR	*xdrs;
+int xdr_gogetrecord(int n, ahhed *head, char *array, XDR *xdrs)
 
 {
 	int	ierr = 0;
@@ -1107,9 +1036,7 @@ int	xdr_gogetrecord(n,head,array,xdrs)
 
 
 
-xdr_ahhead(xdrsp, ahheadp)
-XDR *xdrsp;
-ahhed *ahheadp;
+int xdr_ahhead(XDR *xdrsp, ahhed *ahheadp)
 {
 	u_int l;
 	char **pp, *p;

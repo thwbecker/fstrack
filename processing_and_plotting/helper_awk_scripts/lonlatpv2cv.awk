@@ -12,7 +12,6 @@
 #
 # lon lat v_x v_y v_z [ ... ]
 #
-# $Id: lonlatpv2cv.awk,v 1.2 2001/10/17 20:38:24 becker Exp $ 
 #
 BEGIN{
    f=0.017453292519943296;

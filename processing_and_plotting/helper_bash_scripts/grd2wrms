@@ -4,7 +4,6 @@
 #
 # defined as   sqrt(\sum x_i^2 * w_i/\sum w_i)
 #
-# $Id: grd2wrms,v 1.2 2007/01/09 00:02:40 becker Exp becker $
 #
 tmpd=`mktemp -d`
 trap "rm -rf $tmpd" 0 1 2  15

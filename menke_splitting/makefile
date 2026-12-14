@@ -1,8 +1,11 @@
+# set architecture flag
+ARCH=$(shell uname -m | awk '{print(tolower($$1))}')
+
 BDIR = ../bin/$(ARCH)/
 #CFLAGS = -g
 
 INCS = -I/usr/include/tirpc
-LIBS = -ltirpc -lm -lc -lnsl
+LIBS = -ltirpc -lm
 
 all: 	dirs single_layer 
 

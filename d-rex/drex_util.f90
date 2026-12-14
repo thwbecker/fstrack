@@ -11,7 +11,6 @@
 !
 !
 !
-!  $Id: drex_util.f90,v 1.20 2005/07/25 17:33:01 becker Exp becker $
 !
 !
 !
@@ -664,7 +663,7 @@ FUNCTION ran1(idum)
   INTEGER :: idum,IA,IM,IQ,IR,NTAB,NDIV
   DOUBLE PRECISION :: ran1,AM,EPS,RNMX
   PARAMETER (IA=16807,IM=2147483647,AM=1.d0/IM,IQ=127773,IR=2836,&
-       NTAB=32,NDIV=1+(IM-1)/NTAB,EPS=1.2e-14,RNMX=1.d0-EPS)
+       NTAB=32,NDIV=67108864,EPS=1.2e-14,RNMX=1.d0-EPS) ! NDIV = 1+(IM-1)/NTAB
   INTEGER :: j,k,iv(NTAB),iy
   SAVE iv,iy
   DATA iv /NTAB*0/, iy /0/
@@ -1108,7 +1107,7 @@ SUBROUTINE drex_compute_avg_axes_ftrn(acs,acs_ens,odf,odf_ens,&
            xdist = xdist + sin((phi-phi_e(ipe))/2.0d0)**2 * sin(theta) * sin_te(ite)
            xdist = 4.0d0 * asin(sqrt(xdist))**2
            ! add contribution
-           jsum(ipe,ite) = jsum(ipe,ite) + odf(igrain) * exp(-xdist*sxd)
+           jsum(ipe,ite) = real(jsum(ipe,ite) + odf(igrain) * exp(-xdist*sxd))
         enddo
      enddo
   enddo

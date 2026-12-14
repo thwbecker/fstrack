@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: utilcmat.f,v 1.2 2005/03/24 23:38:11 becker Exp $
 c
 c
 cc subs is set of utility subroutines for manipulating
@@ -18,7 +17,7 @@ c subroutine CZEROOUT sets complex matrix to zero
       double complex c(n,n)
       do 20 i=1,n
          do 10 j=1,n
-            c(i,j)=cmplx(0.0d0,0.0d0)
+            c(i,j)=dcmplx(0.0d0,0.0d0)
 10       continue
 20    continue
       return
@@ -32,8 +31,9 @@ c subroutine CMMULT multiplies two complex square matrices
       do 40 i=1,n
       do 30 j=1,n
          c(i,j)=(0.0d0,0.0d0)
-         do 20 k=1,n
-20          c(i,j)=c(i,j)+a(i,k)*b(k,j)
+         DO k=1,n
+            c(i,j)=c(i,j)+a(i,k)*b(k,j)
+         END DO
 30    continue
 40    continue
       return
@@ -84,9 +84,10 @@ c subroutine CMULT multiplies complex square matrix by complex vector
       implicit double precision (a-h,o-z)
       double complex a(n,n),b(n),c(n)
       do 40 i=1,n
-         c(i)=cmplx(0.0d0,0.0d0)
-         do 20 k=1,n
-20          c(i)=c(i)+a(i,k)*b(k)
+         c(i)=dcmplx(0.0d0,0.0d0)
+         DO k=1,n
+            c(i)=c(i)+a(i,k)*b(k)
+         END DO
 40    continue
       return
       end
@@ -109,8 +110,9 @@ c CDISPMAT displays a complex square matrix
       SUBROUTINE CDISPMAT(c,n)
       implicit double precision (a-h,o-z)
       double complex c(n,n)
-      do 10 i=1,n
-10       print 20,(c(i,j),j=1,n)
+      DO i=1,n
+         print 20,(c(i,j),j=1,n)
+      END DO
 20    format (6(2f10.4,1x))
       return
       end
@@ -120,8 +122,9 @@ c CVECDISP displays a complex vector
       SUBROUTINE CVECDISP(c,n)
       implicit double precision (a-h,o-z)
       double complex c(n)
-      do 10 i=1,n
-10       print 20, c(i)
+      DO i=1,n
+         print 20, c(i)
+      END DO
 20    format (2f10.4)
       return
       end

@@ -14,12 +14,15 @@ c    portion to put Cij into Cijkl format
 *         tensor_phase
 * From Vera in Feb 2005
 c
-c $Id: c6x6to81_dens.F,v 1.1 2005/11/23 22:09:50 becker Exp becker $
 c
 
       implicit none 
-      real*8  c(6,6),cc(3,3,3,3),rho,xlon,xlat,depth
+      real*8  c(6,6),cc(3,3,3,3),rho
+#ifndef STREAM
       character*30  fname,fout
+#else
+      real*8 xlon,xlat,depth
+#endif
       integer ip,op,i,j,iv,jv,inum
       parameter (rho=3.353)
       inum = 21

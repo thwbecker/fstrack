@@ -6,7 +6,6 @@ and forming the derivative of all integrated properties
 
 also holds the physical limits routine and error checkers
 
-$Id: deriv.c,v 1.20 2010/12/31 18:59:17 becker Exp $
 
 */
 

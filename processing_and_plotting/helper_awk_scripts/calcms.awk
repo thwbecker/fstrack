@@ -16,7 +16,6 @@
 # azi is the angle to the first major stress axis (most extensive)
 # in degrees clockwise from north (direction 2, y-axis)
 #
-# $Id: calcms.awk,v 1.1 2004/11/01 20:07:21 becker Exp becker $
 #
 BEGIN{
 #

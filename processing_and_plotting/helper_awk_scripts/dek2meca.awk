@@ -18,7 +18,6 @@
 # 3: e_plunge[1] e_plunge[2] 
 # 4: lon lat z mw year time_sec_since_epoch
 #
-# $Id: dek2meca.awk,v 1.5 2010/07/06 22:11:31 becker Exp $
 #
 BEGIN{
   ls=1;

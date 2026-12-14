@@ -3,7 +3,6 @@
 # convert a grid file into three files with the lonlat point's
 # cartesian coordinates 
 #
-# $Id: grd2cartcoordgrd,v 1.1 2002-10-21 16:48:10-07 tbecker Exp $
 #
 tmpn=/tmp/$USER.$HOST.$$.grd2cartgrd
 trap "rm -f $tmpn.* ; exit" 0 1 2  15

@@ -4,7 +4,6 @@
 # plot splitting predictions for a certain (spotted)
 # region and compare with observations
 #
-# $Id: plot_spotted_splitting,v 1.1 2005/05/11 21:39:38 becker Exp becker $
 #
 model=${1-lisa_rum_oc}		# model
 type=${2-s.1}			# type of flow model

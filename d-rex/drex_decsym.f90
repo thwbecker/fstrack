@@ -9,7 +9,6 @@
 !
 !  bug fix of old version of symmetry axes by Manabu, 07/2011
 !
-!  $Id: drex_decsym.f90,v 1.19 2011/04/12 06:18:38 becker Exp becker $
 !
 ! Equivalent transverse isotropic media calculated using the theory of   
 ! Jules Browaeys. 
@@ -484,7 +483,7 @@ subroutine drex_dec_scca_drex(c,vdi,vvo,scc,x21r)
         adv=acos(sdv)
         if (sdv<0d0) adv=acos(-1d0)-adv
         if (adv<advc) then
-           ndvc=sign(1d0,sdv)*i2
+           ndvc=int(sign(1d0,sdv)*i2)
            advc=adv
         endif
      end do

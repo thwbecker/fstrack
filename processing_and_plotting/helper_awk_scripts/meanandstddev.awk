@@ -2,7 +2,6 @@
 # calculate mean and standard deviation from col
 # if col is not set, use col=1
 #
-# $Id: meanandstddev.awk,v 1.1 2004/10/28 20:41:27 becker Exp becker $
 #
 BEGIN {
   sum = sum2 = 0.0;

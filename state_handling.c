@@ -2,7 +2,6 @@
 
 routines that deal with a state of a tracer
 
-$Id: state_handling.c,v 1.3 2004/04/21 11:41:55 becker Exp becker $
 
 */
 

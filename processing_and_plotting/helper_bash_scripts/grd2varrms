@@ -6,7 +6,6 @@
 #
 # where x_i' = x_i - <x_i>
 #
-# $Id: grd2varrms,v 1.1 2013/02/07 19:41:56 becker Exp becker $
 #
 tmpn=/tmp/$USER.$HOST.$$.wrms
 trap "rm -f $tmpn.* ; exit" 0 1 2  15

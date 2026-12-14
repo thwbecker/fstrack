@@ -10,7 +10,6 @@
 !
 ! this version slightly modified by TWB
 !
-! $Id: DRexV1.f90,v 1.18 2011/04/12 06:18:38 becker Exp becker $
 !
 !
 

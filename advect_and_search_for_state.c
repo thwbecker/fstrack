@@ -19,7 +19,6 @@
   come up with some nicer scheme to find the critical strain and stuff
 
 
-  $Id: advect_and_search_for_state.c,v 1.7 2010/12/31 18:59:17 becker Exp $
 
 */
 #ifdef FSTRACK_DEBUG

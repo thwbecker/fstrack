@@ -5,7 +5,6 @@ c and source code comments for details and description
 c  
 c minor modifications by Thorsten Becker
 c
-c $Id: getspec.f,v 1.1 2005/03/23 20:29:35 becker Exp $
 c
 c
 cc GETSPEC gets the spectrum from a time series.
@@ -66,8 +65,9 @@ c
       subroutine TAPER1(x,n,frac,xtap)
       real x(*),xtap(*)
       pihalf=3.1415927/2.
-      do 10 i=1,n
-10       xtap(i)=x(i)
+      DO i=1,n
+         xtap(i)=x(i)
+      END DO
       if (frac.eq.0.) go to 999
       xlen=float(n-1)
       taplen=frac*xlen/2.

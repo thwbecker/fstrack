@@ -1,4 +1,3 @@
-c $Id: gramschmidt.F,v 1.3 2002/03/18 20:16:44 becker Exp $
       subroutine gramschmidt(work,alpha)
 #include "fortran_precision.h"
 c___________________________________

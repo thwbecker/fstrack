@@ -15,7 +15,6 @@
 # based on a script by Vera Schulte-Pelkum, uses anicake, spectoseis_stream, and 
 # skssplit_xcorr_stream. modification by TWB 
 # 
-# $Id: predict_splitting,v 1.8 2005/08/18 17:16:33 becker Exp becker $
 #
 # 
 # parameters
