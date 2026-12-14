@@ -1,4 +1,4 @@
-# fstrack
+# fstrack v.1.2
 
 Finite strain and lattice preferred orientation (LPO) tracking in mantle
 flow, plus tools to analyze elastic anisotropy tensors and to predict
@@ -37,6 +37,9 @@ or wrong arguments. For programs that read from stdin, try `-h`.
 The approach and different parts of the code were used in, for
 example:
 
+- Wang, W. and Becker, T. W.: Upper mantle seismic anisotropy as a
+  constraint for mantle flow and continental dynamics of the North
+  American Plate. Earth Planet. Sci. Lett., 514, 143-155, 2019.
 - Becker, T. W., Chevrot, S., Schulte-Pelkum, V., and Blackman, D. K.:
   Statistical properties of seismic anisotropy predicted by upper
   mantle geodynamic models. J. Geophys. Res.-Sol. Earth, 111, B08309,
@@ -48,11 +51,8 @@ example:
 - Becker, T. W., Kustowski, B., and Ekström, G.: Radial seismic
   anisotropy as a constraint for upper mantle rheology. Earth Planet.
   Sci. Lett., 267, 213-227, 2008.
-- Wang, W. and Becker, T. W.: Upper mantle seismic anisotropy as a
-  constraint for mantle flow and continental dynamics of the North
-  American Plate. Earth Planet. Sci. Lett., 514, 143-155, 2019.
 
-If you use the package, please cite the relevant papers above, and those
+If you use the package, please cite one of the relevant papers above, and those
 for the contributed codes listed under "Credits".
 
 ## Repository layout
