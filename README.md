@@ -1,4 +1,4 @@
-# fstrack v.1.2
+# fstrack v.1.1
 
 Finite strain and lattice preferred orientation (LPO) tracking in mantle
 flow, plus tools to analyze elastic anisotropy tensors and to predict
