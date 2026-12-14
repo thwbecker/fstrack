@@ -108,6 +108,13 @@ c
       else
          idindex=0
       endif
+c     initialized only to avoid compiler warnings, the stencil
+c     indices are all assigned below before use
+      do j=1,3
+         do i=0,DEF_ORDER
+            igrid(i,j) = 0
+         enddo
+      enddo
 c     
 c     first, find radial component
 c     

@@ -1146,6 +1146,7 @@ SUBROUTINE drex_compute_avg_axes_ftrn(acs,acs_ens,odf,odf_ens,&
   enddo
   !
   if(rotate)then             ! rotate mean axes into local system, ie. E-N-U
+     rvec = 0.0d0             ! output only, initialized to avoid compiler warnings
      do itype = 1,2
         call drex_abase_vec2bbase_vec_ftrn(avg_axes(itype,:),    rvec(1,:),rotmat)
         call drex_abase_vec2bbase_vec_ftrn(avg_axes_ens(itype,:),rvec(2,:),rotmat)
