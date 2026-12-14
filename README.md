@@ -288,8 +288,12 @@ authors:
   Steinberger, B. (2009): HC, a global mantle circulation solver.
   https://github.com/geodynamics/hc
 
-For the rest: (c) Thorsten Becker 2004 - 2016, thwbecker@post.harvard.edu.
+For the rest: (c) Thorsten Becker 2004 - 2026, thwbecker@post.harvard.edu.
 See `COPYING` for the license.
+
+Starting with the December 2026 revisions (updates for current
+compilers, reorganization of the repository, and this documentation),
+some of the coding was done with Claude (Anthropic).
 
 ## Status
 

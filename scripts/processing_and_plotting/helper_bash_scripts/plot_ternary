@@ -28,7 +28,7 @@
 #
 # for further settings, see below
 #
-# (C) Thorsten Becker (thorstinski-at-gmail.com)
+# (C) Thorsten Becker (thwbecker@post.harvard.edu)
 #
 file=${1-tmp.xyz} # input file name
 grid_density=${2-0}		# generate an density of samples grid
