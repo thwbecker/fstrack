@@ -12,7 +12,7 @@ ARCH=$(shell uname -m | awk '{print(tolower($$1))}')
 -include machine_dependent.$(ARCH)
 
 ODIR = objects/$(ARCH)/
-BDIR = ../bin/$(ARCH)/
+BDIR = ../../bin/$(ARCH)/
 #
 # general objects
 #
@@ -77,12 +77,7 @@ dirs:
 	if [ ! -s $(ODIR)/ ];then \
 		mkdir $(ODIR)/;\
 	fi;\
-	if [ ! -s ../bin/ ];then \
-		mkdir ../bin/;\
-	fi;
-	if [ ! -s $(BDIR)/ ];then \
-		mkdir $(BDIR)/;\
-	fi;
+	mkdir -p $(BDIR)
 
 #
 # libraries
@@ -113,21 +108,21 @@ $(ODIR)/libref_fft.dbg.a: $(DBG_FFT_OBJS)
 #
 # splitting routines
 #
-skssplit_xcorr: $(ODIR)/skssplit_xcorr.o $(ODIR)/vera_xcorr.o $(ODIR)/vera_split.o 
+$(BDIR)/skssplit_xcorr: $(ODIR)/skssplit_xcorr.o $(ODIR)/vera_xcorr.o $(ODIR)/vera_split.o 
 	$(F90) $(ODIR)/skssplit_xcorr.o $(ODIR)/vera_xcorr.o $(ODIR)/vera_split.o -o \
 	$(BDIR)/skssplit_xcorr $(F90LDFLAGS) $(LDFLAGS)
-skssplit_xcorr_stream: $(ODIR)/skssplit_xcorr.stream.o $(ODIR)/vera_xcorr.o  $(ODIR)/vera_split.o 
+$(BDIR)/skssplit_xcorr_stream: $(ODIR)/skssplit_xcorr.stream.o $(ODIR)/vera_xcorr.o  $(ODIR)/vera_split.o 
 	$(F90) $(ODIR)/skssplit_xcorr.stream.o $(ODIR)/vera_xcorr.o $(ODIR)/vera_split.o -o \
 	$(BDIR)/skssplit_xcorr_stream $(F90LDFLAGS) $(LDFLAGS)
 #
 # reflectivity code 
 #
-anicake: $(ODIR)/anicake.o $(ODIR)/libref_general.a $(ODIR)/libanicake.a $(ODIR)/libref_fft.a
+$(BDIR)/anicake: $(ODIR)/anicake.o $(ODIR)/libref_general.a $(ODIR)/libanicake.a $(ODIR)/libref_fft.a
 	$(F90)  $(ODIR)/anicake.o -o $(BDIR)/anicake \
 	-L$(ODIR)/ -lref_general -lanicake -lref_fft  $(F90LDFLAGS) $(LDFLAGS)
 
 
-anicake.dbg: $(ODIR)/anicake.dbg.o $(ODIR)/libref_general.dbg.a \
+$(BDIR)/anicake.dbg: $(ODIR)/anicake.dbg.o $(ODIR)/libref_general.dbg.a \
 	$(ODIR)/libanicake.dbg.a  $(ODIR)/libref_fft.dbg.a
 	$(F90)  $(ODIR)/anicake.dbg.o -o $(BDIR)/anicake.dbg \
 	-L$(ODIR)/ -lref_general.dbg -lanicake.dbg -lref_fft.dbg  $(F90LDFLAGS) $(LDFLAGS)
@@ -137,26 +132,26 @@ anicake.dbg: $(ODIR)/anicake.dbg.o $(ODIR)/libref_general.dbg.a \
 #
 # 
 # general version
-spectoseis: $(ODIR)/spectoseis_driver.o $(ODIR)/filter.o $(ODIR)/libref_fft.a \
+$(BDIR)/spectoseis: $(ODIR)/spectoseis_driver.o $(ODIR)/filter.o $(ODIR)/libref_fft.a \
 	$(ODIR)/spectoseis.o
 	$(F90) $(ODIR)/spectoseis.o $(ODIR)/spectoseis_driver.o \
 		$(ODIR)/filter.o -o $(BDIR)/spectoseis \
 		-L$(ODIR)/ -lref_fft	$(F90LDFLAGS) $(LDFLAGS)
 #
 # stream I/O version
-spectoseis_stream: $(ODIR)/spectoseis_driver.stream.o \
+$(BDIR)/spectoseis_stream: $(ODIR)/spectoseis_driver.stream.o \
 	$(ODIR)/filter.o $(ODIR)/libref_fft.a $(ODIR)/spectoseis.o
 	$(F90) $(ODIR)/spectoseis_driver.stream.o $(ODIR)/spectoseis.o \
 		$(ODIR)/filter.o -o $(BDIR)/spectoseis_stream \
 		-L$(ODIR)/ -lref_fft	$(F90LDFLAGS) $(LDFLAGS)
 
-sac_vera_split: $(ODIR)/vera_xcorr.o $(ODIR)/vera_split.o $(ODIR)/sac_vera_split.o \
+$(BDIR)/sac_vera_split: $(ODIR)/vera_xcorr.o $(ODIR)/vera_split.o $(ODIR)/sac_vera_split.o \
 	$(ODIR)/menke_distaz.o
 	$(F90) $(ODIR)/vera_xcorr.o $(ODIR)/vera_split.o $(ODIR)/sac_vera_split.o \
 	-L$(SACAUX)/../lib/ 	$(ODIR)/menke_distaz.o \
 	-o  $(BDIR)/sac_vera_split -lsacio $(F90LDFLAGS)  $(LDFLAGS) -lm
 
-sac_vera_split.dbg: $(ODIR)/vera_xcorr.dbg.o $(ODIR)/vera_split.dbg.o $(ODIR)/sac_vera_split.dbg.o \
+$(BDIR)/sac_vera_split.dbg: $(ODIR)/vera_xcorr.dbg.o $(ODIR)/vera_split.dbg.o $(ODIR)/sac_vera_split.dbg.o \
 	$(ODIR)/menke_distaz.dbg.o
 	$(F90) $(ODIR)/vera_xcorr.dbg.o $(ODIR)/vera_split.dbg.o \
 	$(ODIR)/sac_vera_split.dbg.o \
@@ -236,3 +231,18 @@ $(ODIR)/%.dbg.o: %.F  $(HDR_FILES)
 $(ODIR)/%.dbg.o: %.f90  $(HDR_FILES)
 	$(F90) -g -DDEBUG $(F90FLAGS_DEBUG) 	$(F_EXT_SOURCE_FLAG) \
 		$(INCLUDES)  $(FTRN_ZERO_INIT_FLAG) -c $< -o $(ODIR)/$*.dbg.o
+
+
+#
+# the rules above create the programs as files in $(BDIR); the
+# program names can still be used as targets, e.g. "make skssplit_xcorr"
+#
+skssplit_xcorr: $(BDIR)/skssplit_xcorr
+skssplit_xcorr_stream: $(BDIR)/skssplit_xcorr_stream
+anicake: $(BDIR)/anicake
+anicake.dbg: $(BDIR)/anicake.dbg
+spectoseis: $(BDIR)/spectoseis
+spectoseis_stream: $(BDIR)/spectoseis_stream
+sac_vera_split: $(BDIR)/sac_vera_split
+sac_vera_split.dbg: $(BDIR)/sac_vera_split.dbg
+.PHONY: skssplit_xcorr skssplit_xcorr_stream anicake anicake.dbg spectoseis spectoseis_stream sac_vera_split sac_vera_split.dbg

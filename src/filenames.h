@@ -45,7 +45,7 @@ which are in format z A F L (WITHOUT the starting HOME directory)
 
 
 */
-#define SW_SENS_FILE "progs/src/fstrack/sw_sens/PREMb/fsens"
+#define SW_SENS_FILE "progs/src/fstrack/data/sw_sens/PREMb/fsens"
 /* 
 
 filename for gamma factors, similar to vr.i.grd, vt.i.grd. vp.i.grd

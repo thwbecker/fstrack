@@ -1,0 +1,8 @@
+# build products
+bin/
+objects/
+*.o
+*.a
+*.mod
+!scripts/predict_splitting.mod
+src/eispack/x86_64/

@@ -13,7 +13,7 @@ ARCH=$(shell uname -m | awk '{print(tolower($$1))}')
 
 
 ODIR = objects/$(ARCH)/
-BDIR = ../bin/$(ARCH)/
+BDIR = ../../bin/$(ARCH)/
 
 VERA_LIB_OBJS = $(ODIR)/vera_util.o $(ODIR)/vera_jacobi.o 
 VERA_LIB_OBJS_DEBUG = $(VERA_LIB_OBJS:.o=.dbg.o)
@@ -25,12 +25,7 @@ clean:
 	rm $(ODIR)/*.o $(ODIR)/*.a 
 
 dir:
-	if [ ! -s objects/ ];then \
-		mkdir objects/;\
-	fi;
-	if [ ! -s $(ODIR)/ ];then \
-		mkdir $(ODIR)/;\
-	fi;
+	mkdir -p $(ODIR) $(BDIR)
 
 lib: $(ODIR)/libvera.a $(ODIR)/libvera.dbg.a $(ODIR)/libvera.dfast.a
 
@@ -43,19 +38,19 @@ $(ODIR)/libvera.dbg.a: $(VERA_LIB_OBJS_DEBUG)
 $(ODIR)/libvera.dfast.a: $(VERA_LIB_OBJS_DFAST)
 	$(AR) rv $(ODIR)/libvera.dfast.a $(VERA_LIB_OBJS_DFAST)
 
-tensor_phase: $(ODIR)/tensor_phase.o $(ODIR)/libvera.a
+$(BDIR)/tensor_phase: $(ODIR)/tensor_phase.o $(ODIR)/libvera.a
 	$(F77) $(ODIR)/tensor_phase.o $(FFLAGS)  -L$(ODIR)/ \
 	-o $(BDIR)/tensor_phase -lvera $(LDFLAGS)
 
-c6x6to81_dens: c6x6to81_dens.F $(ODIR)/libvera.a
+$(BDIR)/c6x6to81_dens: c6x6to81_dens.F $(ODIR)/libvera.a
 	$(F77) $(FFLAGS) c6x6to81_dens.F  -L$(ODIR)/ \
 		-o $(BDIR)/c6x6to81_dens -lvera $(LDFLAGS)
 
-c6x6to81_dens_stream: c6x6to81_dens.F $(ODIR)/libvera.a
+$(BDIR)/c6x6to81_dens_stream: c6x6to81_dens.F $(ODIR)/libvera.a
 	$(F77) $(FFLAGS) c6x6to81_dens.F -DSTREAM -L$(ODIR)/ \
 		-o $(BDIR)/c6x6to81_dens_stream -lvera $(LDFLAGS)
 
-cijkl2sav: cijkl2sav.f90 $(ODIR)/libvera.a
+$(BDIR)/cijkl2sav: cijkl2sav.f90 $(ODIR)/libvera.a
 	$(F90) $(F90FLAGS) cijkl2sav.f90  -L$(ODIR)/ \
 		-o $(BDIR)/cijkl2sav -lvera $(LDFLAGS)
 
@@ -87,3 +82,14 @@ $(ODIR)/%.dfast.o: %.F  $(HDR_FILES)
 
 $(ODIR)/%.dfast.o: %.f90  $(HDR_FILES)
 	$(F90)   $(F90FLAGS) $(INCLUDES) -c $< -o $(ODIR)/$*.dfast.o
+
+
+#
+# the rules above create the programs as files in $(BDIR); the
+# program names can still be used as targets, e.g. "make tensor_phase"
+#
+tensor_phase: $(BDIR)/tensor_phase
+c6x6to81_dens: $(BDIR)/c6x6to81_dens
+c6x6to81_dens_stream: $(BDIR)/c6x6to81_dens_stream
+cijkl2sav: $(BDIR)/cijkl2sav
+.PHONY: tensor_phase c6x6to81_dens c6x6to81_dens_stream cijkl2sav

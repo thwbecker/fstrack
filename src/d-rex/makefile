@@ -72,11 +72,11 @@ $(DLIB_DEBUG): $(DLIB_DEBUG_OBJS) $(MODS_DEBUG)
 $(DLIB_DFAST): $(DLIB_DFAST_OBJS) $(MODS_DFAST)
 	$(AR) rv $(DLIB_DFAST) $(DLIB_DFAST_OBJS) $(MODS_DFAST)
 
-dr_v1: $(V1_OBJS) $(DLIB) 
+$(BDIR)/dr_v1: $(V1_OBJS) $(DLIB) 
 	$(F90) $(V1_OBJS)  -L$(ODIR) -o $(BDIR)/dr_v1 -ldrex \
 	$(EISLIB) -lmisc_c
 
-drex_random_cos: $(DLIB) $(ODIR)/drex_random_cos.o
+$(BDIR)/drex_random_cos: $(DLIB) $(ODIR)/drex_random_cos.o
 	$(F90)  $(ODIR)/drex_random_cos.o \
 	-L$(ODIR) -o $(BDIR)/drex_random_cos  \
 	-ldrex $(EISLIB) -lmisc_c
@@ -92,7 +92,7 @@ $(BDIR)/test_stuff: $(DLIB) $(ODIR)/test_stuff.o
 	-L$(ODIR) -o $(BDIR)/test_stuff -ldrex -lmisc_c $(F90LDFLAGS) 
 
 
-dr_cf: $(CF_OBJS) 
+$(BDIR)/dr_cf: $(CF_OBJS) 
 	$(F90) $(CF_OBJS) $(F90FLAGS) -o $(BDIR)/dr_cf
 
 clean:
@@ -153,3 +153,13 @@ $(ODIR)/init.o: init.f90  $(HDR_FLS) $(ODIR)/comvar.o
 $(ODIR)/DRexV1.o: DRexV1.f90  $(HDR_FLS) $(ODIR)/comvar.o
 	$(F90) $(F90FLAGS) -c $< -o $(ODIR)/DRexV1.o
 
+
+
+#
+# the rules above create the programs as files in $(BDIR); the
+# program names can still be used as targets, e.g. "make dr_v1"
+#
+dr_v1: $(BDIR)/dr_v1
+drex_random_cos: $(BDIR)/drex_random_cos
+dr_cf: $(BDIR)/dr_cf
+.PHONY: dr_v1 drex_random_cos dr_cf
