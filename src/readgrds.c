@@ -43,10 +43,25 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
 		    my_boolean zero_boundary_vr)
 {
   FILE *in,*out;
+#ifdef USE_GMT6
+  /* the grid parameters used below, with the names of the GMT 4
+     header structure */
+  struct fs_grd_header{
+    double x_min,x_max,y_min,y_max,x_inc,y_inc;
+    int nx,ny,node_offset;
+  } header[1];
+  void *gmt_api;		/* GMT 6 session */
+  struct GMT_GRID *G;
+  unsigned int row,col;
+  size_t ij;
+#else
   //int dummy[4]={0,0,0,0};	/* GMT < 4.5.1 */
   GMT_LONG dummy[4]={0,0,0,0};	/* GMT >= 4.5.1 */
-  int i,j,k,l,level,os,os1,ivt,*index,argc=1;
+  int argc=1;
   char *argv[1];
+  struct GRD_HEADER header[1];
+#endif
+  int i,j,k,l,level,os,os1,ivt,*index;
   my_boolean init=FALSE,wraparound=FALSE,pixelreg=FALSE,frozen,
     weighted=FALSE;
   char sname[STRLEN],suffix[10],prefix[20],vsfile_loc[STRLEN];
@@ -54,10 +69,13 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
   double *dgrd;
   COMP_PRECISION minphi,mintheta,omaxphi,maxtheta,std[4],rms[4],
     mean[4],theta,tmp=0.0,x[12],dx[12],vgm[9],vp[3];
-  struct GRD_HEADER header[1];
   static my_boolean vel_init = FALSE;
   in = out = NULL;
   fgrd=NULL;dgrd=NULL;
+#ifdef USE_GMT6
+  gmt_api = NULL;
+  G = NULL;
+#endif
   minphi = HC_FLT_MAX;omaxphi=HC_FLT_MIN;mintheta=HC_FLT_MAX;
   maxtheta = HC_FLT_MIN;weights=NULL;
   if(model->amode == ONLY_VEL_STATS)// only if we are interested in the velocity
@@ -78,11 +96,19 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
       PEE("read_vel_grids: error: should have more than one layer, check depth file");
     if(model->read_gmt){
       fprintf(stderr,"read_vel_grids: reading grd files\n");
-      GMT_program="read_vel_grids";
       strcpy(suffix,"grd");
+#ifdef USE_GMT6
+      /* no padding, so that the data are stored row by row, north to
+	 south, as by GMT_read_grd in GMT 4 */
+      gmt_api = GMT_Create_Session("read_vel_grids",0,GMT_SESSION_NOEXIT|GMT_SESSION_NOHISTORY,NULL);
+      if(!gmt_api)
+	PEE("read_vel_grids: error: could not create GMT session");
+#else
+      GMT_program="read_vel_grids";
       argv[0] = GMT_program;
       GMT_begin (argc, argv);
       GMT_grd_init (header, argc, argv, FALSE);
+#endif
     }else{
       fprintf(stderr,"read_vel_grids: reading bin files\n");
       strcpy(suffix,"bin");
@@ -113,12 +139,24 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
 	  else
 	    sprintf(sname,"%svp.%i.%s",prefix,level,suffix);
 	  if(model->read_gmt){
-#ifdef USE_GMT3		/* old */
-	    if(GMT_read_grd_info (sname,header) == -1){
-	      fprintf(stderr,"read_vel_grids: error opening GMT grd file %s\n",sname);
+#ifdef USE_GMT6
+	    /* read header and data, the data are copied below */
+	    G = (struct GMT_GRID *)GMT_Read_Data(gmt_api,GMT_IS_GRID,GMT_IS_FILE,GMT_IS_SURFACE,
+						 GMT_CONTAINER_AND_DATA,NULL,sname,NULL);
+	    if(!G){
+	      fprintf (stderr, "read_vel_grids: error opening file %s\n", sname);
 	      exit(-1);
 	    }
-#else  /* new */
+	    header->x_min = G->header->wesn[GMT_XLO];
+	    header->x_max = G->header->wesn[GMT_XHI];
+	    header->y_min = G->header->wesn[GMT_YLO];
+	    header->y_max = G->header->wesn[GMT_YHI];
+	    header->x_inc = G->header->inc[GMT_X];
+	    header->y_inc = G->header->inc[GMT_Y];
+	    header->nx = (int)G->header->n_columns;
+	    header->ny = (int)G->header->n_rows;
+	    header->node_offset = (int)G->header->registration;
+#else
 	    fs_snprintf(header->name,sizeof(header->name),"%s",sname);
 	    if (GMT_read_grd_info (sname,header)) {
 	      fprintf (stderr, "read_vel_grids: error opening file %s\n", sname);
@@ -232,14 +270,21 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
 	      exit(-1);
 	    }
 	  }
-	  if(model->read_gmt)
+	  if(model->read_gmt){
 	    // read the netcdf GRD file
-#ifndef USE_GMT3		/* new */
-	    GMT_read_grd (sname,header,fgrd, 0.0, 0.0, 0.0, 0.0, dummy, 0);
+#ifdef USE_GMT6
+	    ij = 0;
+	    for(row=0;row < G->header->n_rows;row++){
+	      for(col=0;col < G->header->n_columns;col++){
+		fgrd[ij] = (float)G->data[GMT_Get_Index(gmt_api,G->header,row,col)];
+		ij++;
+	      }
+	    }
+	    GMT_Destroy_Data(gmt_api,&G);
 #else
-	    GMT_cdf_read_grd (sname,header,fgrd, 0.0, 0.0, 0.0, 0.0, dummy, 0);
+	    GMT_read_grd (sname,header,fgrd, 0.0, 0.0, 0.0, 0.0, dummy, 0);
 #endif
-	  else{
+	  }else{
 	    fread_check(dgrd,sizeof(double),(size_t)(header->nx*header->ny),in,"read_vel_grids");
 	    fclose(in);
 	  }
@@ -318,9 +363,12 @@ void read_vel_grids(struct mod *model, my_boolean verbose,
       }
     }
     free(index);
-    if(model->read_gmt)
+    if(model->read_gmt){
       free(fgrd);
-    else
+#ifdef USE_GMT6
+      GMT_Destroy_Session(gmt_api);
+#endif
+    }else
       free(dgrd);
     if(MDP->remove_strain){
       if(model->verbose)

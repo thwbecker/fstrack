@@ -15,9 +15,9 @@ time-dependent or steady-state 3-D spherical mantle flow fields and
 keeps track of finite strain along their paths. Optionally, it computes
 LPO textures of olivine/enstatite aggregates with a modified version of
 the D-Rex method of Kaminski & Ribe, and the resulting elastic stiffness
-tensors. Velocities are read from GMT (version 4) netCDF grd files or a
-native binary format. This part needs GMT 4, netCDF, and HC (see
-below).
+tensors. Velocities are read from GMT netCDF grd files or a native
+binary format. This part needs GMT (version 6 by default, or 4) and HC
+(see below).
 
 **Anisotropy tools.** A set of programs to analyze elastic stiffness
 tensors (e.g. decomposition into symmetry components, rotation,
@@ -93,19 +93,27 @@ For all parts:
 Only for the flow tracker (`fstrack`, `extract_strain_field`, and the
 debugging and testing programs built by `make really_all`):
 
-4. GMT, version 4 (not 5 or 6), see
-   https://github.com/GenericMappingTools/gmt/wiki/GMT-4.5.18
-5. netCDF.
-6. HC, https://github.com/geodynamics/hc, compiled with GMT 4 support,
-   which provides the ggrd grid interpolation library.
+4. GMT 6 (the default), or GMT 4. For GMT 6, the compiler and linker
+   flags are taken from `gmt-config --cflags` and `gmt-config --libs`,
+   so `gmt-config` has to be in the path (on Debian/Ubuntu, package
+   `libgmt-dev`); only GMT's public API is used. GMT 4 is selected
+   with `make GMT=4` and needs `GMT4HOME` and `NETCDFDIR`, see below.
+5. HC, https://github.com/geodynamics/hc, which provides the ggrd grid
+   interpolation library, compiled for the same GMT version (HC's
+   `make` for GMT 6, `make GMT=4` for GMT 4), since the layout of the
+   ggrd grid structure depends on it.
 
 The makefile reads the locations from these environment variables:
 
 | Variable | Meaning |
 |---|---|
-| `GMT4HOME` | base directory of the GMT 4 installation (with `include/` and `lib/`) |
-| `NETCDFDIR` | base directory of netCDF (with `include/` and `lib/`), e.g. `/usr` |
-| `HC_HOME` | HC source directory, with `src/` and `objects/$ARCH/` (HC's own makefile uses `NETCDFHOME` instead of `NETCDFDIR`) |
+| `HC_HOME` | HC source directory, with `src/` and `objects/$ARCH/` |
+| `GMT4HOME` | only for `make GMT=4`: base directory of the GMT 4 installation (with `include/` and `lib/`) |
+| `NETCDFDIR` | only for `make GMT=4`: base directory of netCDF (with `include/` and `lib/`), e.g. `/usr` (HC's own makefile uses `NETCDFHOME` instead) |
+
+With GMT 4, the programs need GMT 4's share directory at run time
+(e.g. `GMT_SHAREDIR` set to the `share/` directory of the GMT 4
+installation); GMT 6 finds its own.
 
 ### Compiler settings
 
@@ -170,8 +178,9 @@ make really_all   # additionally debugging versions and test programs
 ```
 
 All three first build the EISPACK and D-Rex libraries. Note that plain
-`make` includes `fstrack` and therefore fails if GMT 4 and HC are not
-available. Programs are placed in `bin/$ARCH/`, D-Rex test programs in
+`make` includes `fstrack` and therefore fails if GMT and HC are not
+available. For GMT 4, add `GMT=4` (e.g. `make GMT=4 really_all`).
+Programs are placed in `bin/$ARCH/`, D-Rex test programs in
 `src/d-rex/bin/$ARCH/`. Running `make` again only rebuilds what has
 changed.
 
@@ -200,17 +209,22 @@ can be regenerated with `make -C src proto` (needs `cproto`).
 ### Tested configuration
 
 Tested in December 2026 with gcc/gfortran 13.3 and 14.2 on Ubuntu 24.04
-(also with `gcc -std=gnu23`), GMT 4.5.18, netCDF 4.9.2, and the HC
-version on GitHub at that time. With these, the build completes without
-compiler warnings at `-O2` and `-O3` with `-Wall`. Other compilers and
-versions were not tested.
+(also with `gcc -std=gnu23`), GMT 6.5.0 and GMT 4.5.18, netCDF 4.9.2,
+and the HC version on GitHub at that time. With these, the build
+completes without compiler warnings at `-O2` and `-O3` with `-Wall`.
+Other compilers and versions were not tested. In tests with synthetic
+3-D velocity fields (backward and forward advection, strain
+thresholds, ISA, Lyapunov exponents, `-er_diff`, D-Rex textures and
+stiffness tensors, velocity statistics), the output files of the GMT 6
+build were identical to those of the GMT 4 build and of the previous
+GMT 4 only version.
 
 ## Programs
 
 Brief descriptions, based on the programs' usage messages. Run a
 program with `-h` for details.
 
-### Flow tracking and strain (need GMT 4 and HC)
+### Flow tracking and strain (need GMT and HC)
 
 | Program | Purpose |
 |---|---|

@@ -18,6 +18,13 @@
 //#include <malloc.h> // is this maybe not needed anymore?
 #include <string.h>
 #include <limits.h>
+#include <float.h>
+#ifndef MIN			/* were provided by the GMT 4 headers */
+#define MIN(x,y) (((x)<(y))?(x):(y))
+#endif
+#ifndef MAX
+#define MAX(x,y) (((x)>(y))?(x):(y))
+#endif
 #include <time.h>
 #include <math.h>
 

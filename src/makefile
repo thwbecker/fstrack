@@ -21,9 +21,18 @@ ODIR = objects/$(ARCH)/
 BDIR = ../bin/$(ARCH)/
 
 #
-# GMT and netcdf libs
-#GMTLIBS = -L$(GMTHOME)/lib/ -lgmt -lpsl -L$(NETCDFDIR)/lib/ -lnetcdf
-GMTLIBS = -L$(GMT4HOME)/lib/ -lgmt -L$(NETCDFDIR)/lib/ -lnetcdf 
+# GMT, only needed for the flow tracker. GMT 6 is the default, with the
+# flags from gmt-config; 'make GMT=4' uses GMT 4 from GMT4HOME and
+# netcdf from NETCDFDIR. HC has to be compiled for the same GMT version.
+ifeq ($(GMT),4)
+GMT_INCLUDES = $(if $(GMT4HOME),-I$(GMT4HOME)/include/) $(if $(NETCDFDIR),-I$(NETCDFDIR)/include/)
+GMTLIBS = -L$(GMT4HOME)/lib/ -lgmt -L$(NETCDFDIR)/lib/ -lnetcdf
+GMT_DEFINES = -DUSE_GMT4
+else
+GMT_INCLUDES = $(shell gmt-config --cflags 2>/dev/null)
+GMTLIBS = $(shell gmt-config --libs 2>/dev/null)
+GMT_DEFINES = -DUSE_GMT6
+endif
 #
 # EISPACK
 EISLIBS = -Leispack/$(ARCH)/ -lmyeis
@@ -64,7 +73,7 @@ GGRD_DIR = $(HC_HOME)/
 # (the include directories are only added if HC_HOME is set, so that
 # the tools that do not need HC compile without warnings)
 GGRD_INCLUDES = $(if $(HC_HOME),-I$(GGRD_DIR)/src/ -I$(GGRD_DIR)/src/ggrd/ -I$(GGRD_DIR)/src/sh/) \
-	-DUSE_GGRD -DFSTRACK_USE_GGRD -DUSE_GMT4
+	-DUSE_GGRD -DFSTRACK_USE_GGRD
 GGRD_HDR = $(GGRD_DIR)/src/hc.h
 GGRD_LIB =  $(GGRD_DIR)/objects/$(ARCH)/libggrd.a 
 GGRD_LIBS = -L$(GGRD_DIR)/objects/$(ARCH)/ -lggrd -lhc 
@@ -123,7 +132,7 @@ AOBJS = $(ODIR)/calc_isa.o $(ODIR)/advect.o \
 AOBJS_DEBUG = $(AOBJS:.o=.dbg.o)
 AOBJS_DFAST = $(AOBJS:.o=.dfast.o)
 #
-INCLUDES = $(if $(GMT4HOME),-I$(GMT4HOME)/include/) $(if $(NETCDFDIR),-I$(NETCDFDIR)/include/) \
+INCLUDES = $(GMT_INCLUDES) $(GMT_DEFINES) \
 	$(DREX_INCLUDE) $(VERA_INCLUDES) $(PREM_DEFINES) $(GGRD_INCLUDES)
 #
 # p,T models

@@ -17,7 +17,7 @@ int main(int argc, char **argv)
   my_vecalloc(&y,n,"");
   my_vecalloc(&sigy,n,"");
 
-  dx = TWO_PI/(n-1);
+  dx = TWOPI/(n-1);
 
   for(i=0;i<n;i++){
     x[i] = dx * i;
